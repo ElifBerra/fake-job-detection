@@ -227,3 +227,7 @@ data/
 outputs/models/
 *.pkl
 *.csv
+
+# Görselleri takip et
+!outputs/figures/
+!outputs/figures/*.png
