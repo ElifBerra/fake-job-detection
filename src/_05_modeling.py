@@ -97,7 +97,8 @@ def plot_top_features(model, tfidf, top_n=20):
     if not hasattr(model, 'coef_'):
         return
     feature_names = tfidf.get_feature_names_out()
-    coef = model.coef_[0]
+    n_tfidf = len(feature_names)
+    coef = model.coef_[0][:n_tfidf]  # sadece TF-IDF katsayıları
     top_fake = np.argsort(coef)[-top_n:][::-1]
     top_real = np.argsort(coef)[:top_n]
 
