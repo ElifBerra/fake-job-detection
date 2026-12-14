@@ -1,38 +1,38 @@
 """
-Adım 2: Veri Temizleme
-- HTML kalıntılarını temizle (ilan metinleri bazen HTML etiketleri içeriyor)
-- Tekrar eden ilanları kaldır
-- Aşırı kısa/uzun ilanları (outlier) çıkar
-- Metin sütunlarını tek bir 'text' sütununda birleştir
-- Undersampling: sınıf dengesizliğini gidermek için
-  sahte ilan sayısı kadar gerçek ilan al
+Adim 2: Veri Temizleme
+- HTML kalintilarini temizle (ilan metinleri bazen HTML etiketleri iceriyor)
+- Tekrar eden ilanlari kaldir
+- Asiri kisa/uzun ilanlari (outlier) cikar
+- Metin sutunlarini tek bir 'text' sutununda birlestir
+- Undersampling: sinif dengesizligini gidermek icin
+  sahte ilan sayisi kadar gercek ilan al
 """
 
 import pandas as pd
 import numpy as np
 import re
-from bs4 import BeautifulSoup  # HTML temizleme kütüphanesi
+from bs4 import BeautifulSoup  # HTML temizleme kutuphanesi
 
 DATA_PATH = "data/fake_job_postings.csv"
 
-# Metin içeren sütunlar — hepsi temizlenecek
+# Metin iceren sutunlar - hepsi temizlenecek
 TEXT_COLS = ['title', 'company_profile', 'description', 'requirements', 'benefits']
 
 
 def remove_html(text):
-    """Verilen metinden HTML etiketlerini ve fazla boşlukları temizler."""
+    """Verilen metinden HTML etiketlerini ve fazla boslukları temizler."""
     if pd.isna(text):
-        return ""  # Eksik değer varsa boş string döndür
-    # BeautifulSoup: HTML'i parse edip sadece görünür metni alıyoruz
+        return ""  # Eksik deger varsa bos string dondur
+    # BeautifulSoup: HTML'i parse edip sadece gorunen metni aliyoruz
     soup = BeautifulSoup(str(text), "lxml")
     clean = soup.get_text(separator=" ")
-    # Birden fazla boşluğu tek boşluğa indirge
+    # Birden fazla boslugu tek bosluğa indirge
     clean = re.sub(r'\s+', ' ', clean).strip()
     return clean
 
 
 def clean_text(df):
-    """Tüm metin sütunlarına HTML temizleme uygular."""
+    """Tum metin sutunlarina HTML temizleme uygular."""
     for col in TEXT_COLS:
         if col in df.columns:
             df[col] = df[col].apply(remove_html)
@@ -41,8 +41,8 @@ def clean_text(df):
 
 def combine_text(df):
     """
-    Tüm metin sütunlarını tek bir 'text' sütununda birleştirir.
-    Bu sütun TF-IDF ve modeller tarafından kullanılacak.
+    Tum metin sutunlarini tek bir 'text' sutununda bilestirir.
+    Bu sutun TF-IDF ve modeller tarafindan kullanilacak.
     """
     df['text'] = (
         df['title'].fillna('') + ' ' +
@@ -56,71 +56,71 @@ def combine_text(df):
 
 
 def remove_duplicates(df):
-    """Tamamen aynı metne sahip yinelenen ilanları kaldırır."""
+    """Tamamen ayni metne sahip yinelenen ilanlari kaldirir."""
     before = len(df)
-    # text sütununa göre tekrar edenleri at, ilk karşılaşılanı tut
+    # text sutununa gore tekrar edenleri at, ilk karsilasilani tut
     df = df.drop_duplicates(subset='text', keep='first')
     after = len(df)
-    print(f"Duplicate kaldırıldı: {before - after} satır")
+    print(f"Duplicate kaldirildi: {before - after} satir")
     return df
 
 
 def remove_outliers(df):
     """
-    Metin uzunluğu açısından aykırı (outlier) ilanları kaldırır.
-    Alt %1 ve üst %99 dışındaki ilanlar çok kısa ya da anlamsız derecede uzun.
+    Metin uzunlugu acisindan aykirı (outlier) ilanlari kaldirir.
+    Alt %1 ve ust %99 disindaki ilanlar cok kisa ya da anlamsiz derecede uzun.
     """
     df['text_len'] = df['text'].str.len()
-    q_low  = df['text_len'].quantile(0.01)   # En kısa %1'lik dilim
+    q_low  = df['text_len'].quantile(0.01)   # En kisa %1'lik dilim
     q_high = df['text_len'].quantile(0.99)   # En uzun %1'lik dilim
     before = len(df)
     df = df[(df['text_len'] >= q_low) & (df['text_len'] <= q_high)]
-    print(f"Outlier (metin uzunluğu) kaldırıldı: {before - len(df)} satır")
-    df = df.drop(columns=['text_len'])  # Yardımcı sütunu kaldır
+    print(f"Outlier (metin uzunlugu) kaldirildi: {before - len(df)} satir")
+    df = df.drop(columns=['text_len'])  # Yardimci sutunu kaldir
     return df
 
 
 def undersample(df, random_state=42):
     """
-    Sınıf dengesizliğini gidermek için undersampling uygular.
-    Veri setinde ~%95 gerçek, ~%5 sahte ilan var.
-    Hoca'nın önerisi: sahte ilan sayısı kadar gerçek ilan al → dengeli veri.
-    random_state=42: her çalıştırmada aynı sonucu garantiler (tekrarlanabilirlik)
+    Sinif dengesizligini gidermek icin undersampling uygular.
+    Veri setinde ~%95 gercek, ~%5 sahte ilan var.
+    Hocanin onerisi: sahte ilan sayisi kadar gercek ilan al -> dengeli veri.
+    random_state=42: her calistirmada ayni sonucu garantiler (tekrarlanabilirlik)
     """
-    fake = df[df['fraudulent'] == 1]              # Tüm sahte ilanlar
+    fake = df[df['fraudulent'] == 1]              # Tum sahte ilanlar
     n_fake = len(fake)
-    # Gerçek ilanlardan rastgele n_fake kadar seç
+    # Gercek ilanlardan rastgele n_fake kadar sec
     real = df[df['fraudulent'] == 0].sample(n=n_fake, random_state=random_state)
-    # İkisini birleştir ve karıştır
+    # Ikisini birlestir ve karistir
     balanced = pd.concat([fake, real]).sample(frac=1, random_state=random_state).reset_index(drop=True)
-    print(f"\nUndersampling sonrası:")
+    print(f"\nUndersampling sonrasi:")
     print(f"  Sahte  ilan (1): {n_fake}")
-    print(f"  Gerçek ilan (0): {n_fake}")
+    print(f"  Gercek ilan (0): {n_fake}")
     print(f"  Toplam         : {len(balanced)}")
     return balanced
 
 
 def clean_pipeline(save=True):
-    """Tüm temizlik adımlarını sırayla uygular ve sonuçları kaydeder."""
+    """Tum temizlik adimlarini sirayla uygular ve sonuclari kaydeder."""
     df = pd.read_csv(DATA_PATH)
-    print(f"Ham veri: {len(df)} satır")
+    print(f"Ham veri: {len(df)} satir")
 
     df = clean_text(df)        # HTML temizle
-    df = combine_text(df)      # Metinleri birleştir
-    df = remove_duplicates(df) # Tekrarları kaldır
-    df = remove_outliers(df)   # Aykırı değerleri çıkar
+    df = combine_text(df)      # Metinleri birlestir
+    df = remove_duplicates(df) # Tekrarlari kaldir
+    df = remove_outliers(df)   # Aykirı degerleri cikar
 
-    print(f"\nTemizlik sonrası: {len(df)} satır")
+    print(f"\nTemizlik sonrasi: {len(df)} satir")
     print(f"  Sahte  ilan (1): {df['fraudulent'].sum()}")
-    print(f"  Gerçek ilan (0): {(df['fraudulent'] == 0).sum()}")
+    print(f"  Gercek ilan (0): {(df['fraudulent'] == 0).sum()}")
 
-    # Undersampling ile dengeli veri oluştur
+    # Undersampling ile dengeli veri olustur
     balanced = undersample(df)
 
     if save:
-        # Tam temiz veri (kümeleme için kullanılacak)
+        # Tam temiz veri (kumeleme icin kullanilacak)
         df.to_csv("data/cleaned_full.csv", index=False)
-        # Dengeli veri (model eğitimi için kullanılacak)
+        # Dengeli veri (model egitimi icin kullanilacak)
         balanced.to_csv("data/balanced.csv", index=False)
         print("\nKaydedildi: data/cleaned_full.csv ve data/balanced.csv")
 
