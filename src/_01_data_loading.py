@@ -1,51 +1,51 @@
 """
-Adım 1: Veri Yükleme ve İlk İnceleme
-Ham veriyi yükler, temel istatistikleri ve eksik değerleri raporlar.
+Adim 1: Veri Yukleme ve Ilk Inceleme
+Ham veriyi yukler, temel istatistikleri ve eksik degerleri raporlar.
 """
 
 import pandas as pd
 import numpy as np
 
-# CSV dosyasının yolu — data/ klasöründe bulunuyor
+# CSV dosyasinin yolu - data/ klasorunde bulunuyor
 DATA_PATH = "data/fake_job_postings.csv"
 
 def load_data():
-    # pandas ile CSV dosyasını okuyoruz
-    # Veri seti: 17.880 iş ilanı, 18 sütun
+    # pandas ile CSV dosyasini okuyoruz
+    # Veri seti: 17.880 is ilani, 18 sutun
     df = pd.read_csv(DATA_PATH)
     return df
 
 def report(df):
     print("=" * 60)
-    print("VERİ SETİ GENEL BİLGİ")
+    print("VERI SETI GENEL BILGI")
     print("=" * 60)
 
-    # Kaç satır ve sütun olduğunu yazdırıyoruz
-    print(f"Boyut           : {df.shape[0]} satır, {df.shape[1]} sütun")
-    print(f"\nSütunlar        : {list(df.columns)}")
+    # Kac satir ve sutun oldugunu yazdiriyoruz
+    print(f"Boyut           : {df.shape[0]} satir, {df.shape[1]} sutun")
+    print(f"\nSutunlar        : {list(df.columns)}")
 
-    # fraudulent sütunu: 0 = gerçek ilan, 1 = sahte ilan
-    print("\n--- Sınıf Dağılımı ---")
+    # fraudulent sutunu: 0 = gercek ilan, 1 = sahte ilan
+    print("\n--- Sinif Dagilimi ---")
     counts = df['fraudulent'].value_counts()
     total = len(df)
-    print(f"Gerçek ilan (0) : {counts[0]:>6}  ({counts[0]/total*100:.1f}%)")
+    print(f"Gercek ilan (0) : {counts[0]:>6}  ({counts[0]/total*100:.1f}%)")
     print(f"Sahte  ilan (1) : {counts[1]:>6}  ({counts[1]/total*100:.1f}%)")
 
-    # Hangi sütunlarda eksik veri var? Eksik oranı yüksek sütunlar temizlikte öncelikli
-    print("\n--- Eksik Değerler ---")
+    # Hangi sutunlarda eksik veri var? Eksik orani yuksek sutunlar temizlikte oncelikli
+    print("\n--- Eksik Degerler ---")
     missing = df.isnull().sum()
     missing_pct = (missing / total * 100).round(1)
-    missing_df = pd.DataFrame({'Eksik Sayı': missing, 'Eksik %': missing_pct})
-    # Yalnızca eksik değer içeren sütunları büyükten küçüğe sırala
-    missing_df = missing_df[missing_df['Eksik Sayı'] > 0].sort_values('Eksik %', ascending=False)
+    missing_df = pd.DataFrame({'Eksik Sayi': missing, 'Eksik %': missing_pct})
+    # Yalnizca eksik deger iceren sutunlari buyukten kucuge sirala
+    missing_df = missing_df[missing_df['Eksik Sayi'] > 0].sort_values('Eksik %', ascending=False)
     print(missing_df.to_string())
 
-    # Her sütunun veri tipi: object = metin, int64 = tam sayı
+    # Her sutunun veri tipi: object = metin, int64 = tam sayi
     print("\n--- Veri Tipleri ---")
     print(df.dtypes)
 
-    # Verinin nasıl göründüğünü görmek için ilk 3 satırı yazdırıyoruz
-    print("\n--- İlk 3 Satır ---")
+    # Verinin nasil gorundugunuu gormek icin ilk 3 satiri yazdiriyoruz
+    print("\n--- Ilk 3 Satir ---")
     pd.set_option('display.max_columns', None)
     pd.set_option('display.width', 120)
     print(df.head(3).to_string())

@@ -1,8 +1,8 @@
 """
-Streamlit Web Arayüzü — Sahte İş İlanı Tespiti
-Kullanıcı bir iş ilanı metnini girer, seçilen model
-ilanın sahte mi gerçek mi olduğunu tahmin eder.
-Çalıştırma: python -m streamlit run app.py
+Streamlit Web Arayuzu - Sahte Is Ilani Tespiti
+Kullanici bir is ilani metnini girer, secilen model
+ilanin sahte mi gercek mi oldugunu tahmin eder.
+Calistirma: python -m streamlit run app.py
 """
 
 import streamlit as st
@@ -12,17 +12,17 @@ from scipy.sparse import hstack, csr_matrix
 import re
 from bs4 import BeautifulSoup
 
-# ── Sayfa Ayarları ───────────────────────────────────────────────
+# Sayfa Ayarlari
 st.set_page_config(
-    page_title="Sahte İş İlanı Tespiti",
+    page_title="Sahte Is Ilani Tespiti",
     page_icon="🔍",
     layout="centered"
 )
 
-# ── Model Yükleme ────────────────────────────────────────────────
-@st.cache_resource  # Modelleri bir kez yükle, her istekte yeniden yükleme
+# Model Yukleme
+@st.cache_resource  # Modelleri bir kez yukle, her istekte yeniden yukleme
 def load_models():
-    """Eğitilmiş TF-IDF ve üç sınıflandırma modelini yükler."""
+    """Egitilmis TF-IDF ve uc siniflandirma modelini yukler."""
     tfidf = joblib.load("outputs/models/tfidf.pkl")
     lr    = joblib.load("outputs/models/lojistik_regresyon.pkl")
     rf    = joblib.load("outputs/models/random_forest.pkl")
@@ -30,7 +30,7 @@ def load_models():
     return tfidf, {"Lojistik Regresyon": lr, "Random Forest": rf, "Naive Bayes": nb}
 
 def clean_text(text):
-    """Kullanıcının girdiği metni HTML ve fazla boşluklardan temizler."""
+    """Kullanicinin girdigi metni HTML ve fazla bosluklardan temizler."""
     if not text:
         return ""
     soup = BeautifulSoup(str(text), "lxml")
@@ -39,53 +39,53 @@ def clean_text(text):
 
 def predict(tfidf, model, text, has_logo, has_questions, telecommuting):
     """
-    Girilen metni TF-IDF ile vektörleştirir,
-    yapısal özelliklerle birleştirir ve tahmin üretir.
+    Girilen metni TF-IDF ile vektorlestirir,
+    yapisal ozelliklerle birlestir ve tahmin uretir.
     """
     cleaned = clean_text(text)
-    # Metni TF-IDF matrisine dönüştür (eğitimdeki kelime dağarcığı kullanılır)
+    # Metni TF-IDF matrisine donustur (egitimdeki kelime dagilimi kullanilir)
     X_tfidf = tfidf.transform([cleaned])
-    # Yapısal özellikleri seyrek matrise çevir
+    # Yapisal ozellikleri seyrek matrise cevir
     X_struct = csr_matrix([[telecommuting, has_logo, has_questions]])
-    # TF-IDF + yapısal özellikleri yan yana birleştir
+    # TF-IDF + yapisal ozellikleri yan yana birlestir
     X = hstack([X_tfidf, X_struct])
     pred = model.predict(X)[0]           # 0 veya 1
-    prob = model.predict_proba(X)[0]     # [gerçek olasılığı, sahte olasılığı]
+    prob = model.predict_proba(X)[0]     # [gercek olasiligi, sahte olasiligi]
     return pred, prob
 
-# ── Arayüz ───────────────────────────────────────────────────────
-st.title("🔍 Sahte İş İlanı Tespiti")
-st.markdown("İlan bilgilerini girin, model gerçek mi sahte mi olduğunu tahmin etsin.")
+# Arayuz
+st.title("🔍 Sahte Is Ilani Tespiti")
+st.markdown("Ilan bilgilerini girin, model gercek mi sahte mi oldugunu tahmin etsin.")
 st.divider()
 
-# Modelleri yükle
+# Modelleri yukle
 tfidf, models = load_models()
 
-# Kullanıcı model seçer — varsayılan: Random Forest (en iyi F1 skoru)
-model_name = st.selectbox("Model Seç", list(models.keys()), index=1)
+# Kullanici model secer - varsayilan: Random Forest (en iyi F1 skoru)
+model_name = st.selectbox("Model Sec", list(models.keys()), index=1)
 selected_model = models[model_name]
 
-st.subheader("İlan Bilgileri")
+st.subheader("Ilan Bilgileri")
 
-# İki sütunlu düzen: sol = metin alanları, sağ = kutucuklar
+# Iki sutunlu duzen
 col1, col2 = st.columns(2)
 with col1:
-    title = st.text_input("İş Başlığı", placeholder="örn: Software Engineer")
+    title = st.text_input("Is Basligi", placeholder="orn: Software Engineer")
     # has_company_logo: Sahte ilanlarda logo genellikle olmaz
-    has_logo = st.checkbox("Şirket logosu var", value=True)
+    has_logo = st.checkbox("Sirket logosu var", value=True)
 with col2:
-    location = st.text_input("Konum", placeholder="örn: İstanbul, Türkiye")
-    # has_questions: Gerçek ilanlar genellikle başvuru sorusu içerir
-    has_questions = st.checkbox("Başvuru soruları var", value=False)
+    location = st.text_input("Konum", placeholder="orn: Istanbul, Turkiye")
+    # has_questions: Gercek ilanlar genellikle basvuru sorusu icerir
+    has_questions = st.checkbox("Basvuru sorulari var", value=False)
 
-# telecommuting: Sahte ilanlarda "evden çalış" kalıbı sık görülür
-telecommuting = st.checkbox("Uzaktan çalışma imkânı", value=False)
+# telecommuting: Sahte ilanlarda "evden calis" kalibi sik gorulur
+telecommuting = st.checkbox("Uzaktan calisma imkani", value=False)
 
-# Ana metin alanı — ilan açıklaması buraya yapıştırılır
+# Ana metin alani - ilan aciklamasi buraya yapistir
 description = st.text_area(
-    "İlan Açıklaması *",
+    "Ilan Aciklamasi *",
     height=200,
-    placeholder="İş ilanının tam metnini buraya yapıştırın..."
+    placeholder="Is ilaninin tam metnini buraya yapistirin..."
 )
 
 requirements = st.text_area(
@@ -102,48 +102,48 @@ benefits = st.text_area(
 
 st.divider()
 
-# ── Tahmin Butonu ─────────────────────────────────────────────────
+# Tahmin Butonu
 if st.button("🔎 Analiz Et", type="primary", use_container_width=True):
-    # Tüm metin alanlarını birleştir — modelin gördüğü tam metin
+    # Tum metin alanlarini birlestir - modelin gordugu tam metin
     full_text = f"{title} {location} {description} {requirements} {benefits}"
     if not full_text.strip():
-        st.warning("Lütfen en az bir alan doldurun.")
+        st.warning("Lutfen en az bir alan doldurun.")
     else:
         pred, prob = predict(
             tfidf, selected_model, full_text,
             int(has_logo), int(has_questions), int(telecommuting)
         )
 
-        st.subheader("Sonuç")
+        st.subheader("Sonuc")
 
-        # Tahmin sonucuna göre uyarı veya başarı mesajı
+        # Tahmin sonucuna gore uyari veya basari mesaji
         if pred == 1:
-            st.error("⚠️ Bu ilan **SAHTE** olabilir!")
-            confidence = prob[1]  # Sahte olasılığı
+            st.error("Bu ilan SAHTE olabilir!")
+            confidence = prob[1]  # Sahte olasiligi
         else:
-            st.success("✅ Bu ilan **GERÇEK** görünüyor.")
-            confidence = prob[0]  # Gerçek olasılığı
+            st.success("Bu ilan GERCEK gorunuyor.")
+            confidence = prob[0]  # Gercek olasiligi
 
-        # Güven skoru ve kullanılan model
+        # Guven skoru ve kullanilan model
         col_a, col_b = st.columns(2)
         with col_a:
-            st.metric("Güven Skoru", f"%{confidence*100:.1f}")
+            st.metric("Guven Skoru", f"%{confidence*100:.1f}")
         with col_b:
-            st.metric("Kullanılan Model", model_name)
+            st.metric("Kullanilan Model", model_name)
 
-        # Her iki sınıf için olasılık değerleri
-        st.subheader("Olasılık Dağılımı")
+        # Her iki sinif icin olasilik degerleri
+        st.subheader("Olasilik Dagilimi")
         col_r, col_f = st.columns(2)
-        col_r.metric("Gerçek İlan Olasılığı", f"%{prob[0]*100:.1f}")
-        col_f.metric("Sahte İlan Olasılığı",  f"%{prob[1]*100:.1f}")
+        col_r.metric("Gercek Ilan Olasiligi", f"%{prob[0]*100:.1f}")
+        col_f.metric("Sahte Ilan Olasiligi",  f"%{prob[1]*100:.1f}")
 
-        # Sahte olma ihtimalini ilerleme çubuğuyla göster
+        # Sahte olma ihtimalini ilerleme cubuguyla goster
         st.progress(float(prob[1]), text="Sahte olma ihtimali")
 
-# Sayfa altı bilgilendirme
+# Sayfa alti bilgilendirme
 st.divider()
 st.markdown(
-    "<small>EMSCAD veri seti · Ege Üniversitesi · "
+    "<small>EMSCAD veri seti - Ege Universitesi - "
     "Lojistik Regresyon / Random Forest / Naive Bayes</small>",
     unsafe_allow_html=True
 )
