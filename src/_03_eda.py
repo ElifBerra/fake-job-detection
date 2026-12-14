@@ -1,9 +1,10 @@
 """
-Adım 3: Keşifsel Veri Analizi (EDA)
-- Sınıf dağılımı
-- Eksiklik haritası
-- Metin uzunluğu dağılımı
-- Sahte/gerçek ortak yapısal özellikler
+Adım 3: Keşifsel Veri Analizi (EDA - Exploratory Data Analysis)
+Verinin yapısını görsel olarak anlamak için grafikler üretir:
+- Sınıf dağılımı (kaç gerçek, kaç sahte)
+- Eksik değer oranları
+- Metin uzunluğu dağılımı (sahte vs gerçek)
+- Yapısal özellikler (logo, soru, uzaktan çalışma)
 """
 
 import pandas as pd
@@ -13,22 +14,29 @@ import matplotlib
 import seaborn as sns
 import os
 
-matplotlib.use('Agg')  # GUI olmayan ortamlar için
+# 'Agg' backend: ekran yokken (sunucu ortamında) grafik kaydetmek için
+matplotlib.use('Agg')
 
 FIGURES = "outputs/figures"
-os.makedirs(FIGURES, exist_ok=True)
+os.makedirs(FIGURES, exist_ok=True)  # Klasör yoksa oluştur
 
-TEXT_COLS = ['title', 'company_profile', 'description', 'requirements', 'benefits']
+# Metin ve yapısal sütunlar
+TEXT_COLS   = ['title', 'company_profile', 'description', 'requirements', 'benefits']
 STRUCT_COLS = ['telecommuting', 'has_company_logo', 'has_questions']
 
 
 def plot_class_distribution(df):
+    """
+    Gerçek ve sahte ilan sayılarını çubuk grafik olarak gösterir.
+    Veri setindeki dengesizliği (imbalance) görselleştirir.
+    """
     counts = df['fraudulent'].value_counts().sort_index()
     labels = ['Gerçek (0)', 'Sahte (1)']
     colors = ['#4C72B0', '#DD8452']
 
     fig, ax = plt.subplots(figsize=(6, 4))
     bars = ax.bar(labels, counts.values, color=colors, edgecolor='white', linewidth=1.5)
+    # Her çubuğun üstüne değeri yaz
     for bar, val in zip(bars, counts.values):
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 50,
                 f'{val:,}', ha='center', va='bottom', fontsize=11, fontweight='bold')
@@ -44,6 +52,10 @@ def plot_class_distribution(df):
 
 
 def plot_missing_heatmap(df):
+    """
+    Her sütundaki eksik değer oranını yüzde olarak gösterir.
+    Yüksek eksiklik oranı olan sütunlar özellik mühendisliğinde dikkat gerektirir.
+    """
     cols_with_missing = [c for c in TEXT_COLS + STRUCT_COLS if df[c].isnull().sum() > 0]
     if not cols_with_missing:
         print("Eksik değer görseli: Seçili sütunlarda eksik yok.")
@@ -64,13 +76,19 @@ def plot_missing_heatmap(df):
 
 
 def plot_text_length(df):
+    """
+    Sahte ve gerçek ilanların metin uzunluğu dağılımını karşılaştırır.
+    Sahte ilanlar genellikle daha kısa ve az detaylı olur.
+    """
     df = df.copy()
-    df['text_len'] = df['text'].str.len()
+    df['text_len'] = df['text'].str.len()  # Karakter sayısı
 
     fig, ax = plt.subplots(figsize=(8, 4))
     for label, color, name in [(0, '#4C72B0', 'Gerçek'), (1, '#DD8452', 'Sahte')]:
         subset = df[df['fraudulent'] == label]['text_len']
-        ax.hist(subset, bins=60, alpha=0.6, color=color, label=f'{name} (medyan={subset.median():.0f})', density=True)
+        # density=True: farklı büyüklükteki grupları karşılaştırmak için normalize et
+        ax.hist(subset, bins=60, alpha=0.6, color=color,
+                label=f'{name} (medyan={subset.median():.0f})', density=True)
     ax.set_title('Metin Uzunluğu Dağılımı (Sahte vs Gerçek)', fontsize=13, pad=12)
     ax.set_xlabel('Karakter Sayısı')
     ax.set_ylabel('Yoğunluk')
@@ -84,12 +102,18 @@ def plot_text_length(df):
 
 
 def plot_structural_features(df):
+    """
+    Yapısal özelliklerin sahte/gerçek ilanlara göre dağılımını gösterir.
+    Örnek: Sahte ilanlarda şirket logosu daha az, uzaktan çalışma daha fazla görülür.
+    Bu özellikler modele ek sinyal sağlar.
+    """
     fig, axes = plt.subplots(1, 3, figsize=(12, 4))
     titles = ['Uzaktan Çalışma', 'Şirket Logosu', 'Sorular İçeriyor']
 
     for ax, col, title in zip(axes, STRUCT_COLS, titles):
         if col not in df.columns:
             continue
+        # Her grup için özelliğin ortalama değerini hesapla (0-1 ikili → yüzde gibi davranır)
         grouped = df.groupby('fraudulent')[col].mean() * 100
         grouped.index = ['Gerçek', 'Sahte']
         grouped.plot(kind='bar', ax=ax, color=['#4C72B0', '#DD8452'], edgecolor='white', rot=0)
@@ -98,6 +122,7 @@ def plot_structural_features(df):
         ax.set_ylim(0, 110)
         ax.grid(axis='y', alpha=0.3)
         ax.spines[['top', 'right']].set_visible(False)
+        # Her çubuğun üstüne yüzde değerini yaz
         for bar in ax.patches:
             ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1,
                     f'{bar.get_height():.1f}%', ha='center', va='bottom', fontsize=9)
@@ -110,6 +135,7 @@ def plot_structural_features(df):
 
 
 def run_eda():
+    """EDA pipeline'ını çalıştırır — temizlenmiş tam veri üzerinde."""
     df_full = pd.read_csv("data/cleaned_full.csv")
     print(f"Tam temiz veri: {len(df_full)} satır\n")
 

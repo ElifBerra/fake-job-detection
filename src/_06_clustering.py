@@ -1,7 +1,15 @@
 """
-Adım 6: Kümeleme (K-Means)
-Sahte ilanlarda ortak kalıp var mı?
-TF-IDF ile K-Means kümeleme, küme içeriklerini analiz et.
+Adım 6: Kümeleme Analizi (K-Means Clustering)
+Denetimli öğrenme (sınıflandırma) yerine denetimsiz öğrenme kullanarak
+sahte ilanlardaki ortak kalıpları keşfeder.
+
+K-Means: Veriyi K adet kümeye böler. Birbirine benzer ilanlar
+aynı kümede toplanır. Her kümedeki en sık kelimeler incelenerek
+sahte ilanların farklı tipleri ortaya çıkar.
+
+Örnek bulgular:
+- Küme A: "evden çalış, nakit, kolay para" → klasik dolandırıcılık
+- Küme B: "petrol, gaz, mühendis" → sektöre özel sahte ilanlar
 """
 
 import pandas as pd
@@ -17,40 +25,50 @@ warnings.filterwarnings('ignore')
 
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.decomposition import TruncatedSVD
-from sklearn.preprocessing import Normalizer
+from sklearn.decomposition import TruncatedSVD   # Boyut indirgeme
+from sklearn.preprocessing import Normalizer      # Normalize etme
 
 FIGURES = "outputs/figures"
 os.makedirs(FIGURES, exist_ok=True)
 
-N_CLUSTERS = 4
-TOP_TERMS  = 10
+N_CLUSTERS = 4   # Kaç küme oluşturulacak
+TOP_TERMS  = 10  # Her kümede gösterilecek kelime sayısı
 
 
 def run_clustering():
+    """
+    Sahte ilanlar üzerinde K-Means kümeleme uygular.
+    Küme merkezlerindeki en yüksek TF-IDF ağırlıklı kelimeler
+    her kümenin "imzasını" oluşturur.
+    """
+    # Tam temizlenmiş veriyi yükle (sadece sahte ilanları al)
     df = pd.read_csv("data/cleaned_full.csv")
     fake_df = df[df['fraudulent'] == 1].copy()
     print(f"Sahte ilan sayısı: {len(fake_df)}")
 
-    # TF-IDF (sadece sahte ilanlar)
+    # Sadece sahte ilanlar üzerinde TF-IDF uygula
     tfidf = TfidfVectorizer(max_features=3000, ngram_range=(1, 2), sublinear_tf=True, min_df=2)
     X = tfidf.fit_transform(fake_df['text'].fillna(''))
 
-    # Boyut indirgeme (görselleştirme için)
+    # --- Boyut İndirgeme ---
+    # TruncatedSVD: Seyrek matrisler için PCA benzeri boyut indirgeme
+    # 50 bileşene indirip normalize ediyoruz — K-Means için daha iyi sonuç verir
     svd = TruncatedSVD(n_components=50, random_state=42)
     X_reduced = svd.fit_transform(X)
     X_norm = Normalizer().fit_transform(X_reduced)
 
-    # K-Means
+    # --- K-Means Kümeleme ---
+    # n_init=10: Farklı başlangıç noktalarıyla 10 kez çalıştır, en iyisini seç
     km = KMeans(n_clusters=N_CLUSTERS, random_state=42, n_init=10)
-    labels = km.fit_predict(X)
+    labels = km.fit_predict(X)  # Her ilanın küme etiketi
     fake_df['cluster'] = labels
 
     print(f"\nKüme dağılımı:")
     print(fake_df['cluster'].value_counts().sort_index())
 
-    # Her kümedeki en önemli kelimeler
+    # --- Her Kümedeki En Önemli Kelimeler ---
     feature_names = tfidf.get_feature_names_out()
+    # Her küme merkezini büyükten küçüğe sırala → en temsil edici kelimeler
     order_centroids = km.cluster_centers_.argsort()[:, ::-1]
 
     print("\n--- Her Kümedeki En Önemli Kelimeler ---")
@@ -60,7 +78,8 @@ def run_clustering():
         cluster_terms[i] = terms
         print(f"Küme {i}: {', '.join(terms)}")
 
-    # 2D görselleştirme (SVD ile)
+    # --- 2D Görselleştirme ---
+    # SVD ile 2 bileşene indir → scatter plot için koordinat
     svd2d = TruncatedSVD(n_components=2, random_state=42)
     X_2d = svd2d.fit_transform(X)
 
@@ -82,7 +101,7 @@ def run_clustering():
     plt.close()
     print("\nKaydedildi: 07_clustering.png")
 
-    # Küme kelime görseli
+    # --- Küme Kelime Grafiği ---
     fig, axes = plt.subplots(1, N_CLUSTERS, figsize=(14, 4))
     for i, ax in enumerate(axes):
         terms = cluster_terms[i]

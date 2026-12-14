@@ -1,9 +1,25 @@
 """
 Adım 5: Model Eğitimi ve Karşılaştırma
-- Lojistik Regresyon
-- Random Forest
-- Naive Bayes
-Metrikler: Accuracy, Precision, Recall, F1, ROC-AUC
+Üç farklı sınıflandırma algoritması eğitilir ve karşılaştırılır:
+
+1. Lojistik Regresyon:
+   - Lineer bir model; her özelliğe bir katsayı atar
+   - Hızlı, yorumlanabilir, baseline model olarak idealdir
+
+2. Random Forest (Rastgele Orman):
+   - Birden fazla karar ağacının oylamasıyla karar verir
+   - Genellikle en iyi performansı verir
+
+3. Naive Bayes:
+   - Kelime olasılıklarına dayalı istatistiksel model
+   - Metin sınıflandırmada klasik bir yöntemdir
+
+Metrikler:
+- Accuracy : Genel doğruluk oranı
+- Precision: Sahte dediğimizin gerçekten sahte olma oranı
+- Recall   : Gerçek sahtelerden kaçını yakaladık
+- F1       : Precision ve Recall'ın harmonik ortalaması (dengesiz veri için önemli)
+- ROC-AUC  : Modelin ayırt etme gücü (1.0 = mükemmel)
 """
 
 import pandas as pd
@@ -32,6 +48,7 @@ os.makedirs(FIGURES, exist_ok=True)
 
 
 def load_data():
+    """Önceki adımda kaydedilen eğitim/test verilerini yükler."""
     X_train = joblib.load(f"{MODELS}/X_train.pkl")
     X_test  = joblib.load(f"{MODELS}/X_test.pkl")
     y_train = joblib.load(f"{MODELS}/y_train.pkl")
@@ -40,8 +57,12 @@ def load_data():
 
 
 def evaluate(name, model, X_test, y_test):
+    """
+    Test seti üzerinde tahmin yapar ve temel metrikleri hesaplar.
+    predict_proba: her sınıf için olasılık döndürür — ROC-AUC için gerekli.
+    """
     y_pred = model.predict(X_test)
-    y_prob = model.predict_proba(X_test)[:, 1]
+    y_prob = model.predict_proba(X_test)[:, 1]  # Sahte (1) olasılıkları
     return {
         'Model'    : name,
         'Accuracy' : round(accuracy_score(y_test, y_pred), 4),
@@ -53,6 +74,13 @@ def evaluate(name, model, X_test, y_test):
 
 
 def plot_confusion(model, name, X_test, y_test):
+    """
+    Confusion Matrix (Karışıklık Matrisi) çizer.
+    - Sol üst: Gerçek → Gerçek tahmin (doğru negatif)
+    - Sağ alt: Sahte → Sahte tahmin (doğru pozitif)
+    - Sağ üst: Gerçek → Sahte tahmin (yanlış pozitif / False Positive)
+    - Sol alt: Sahte → Gerçek tahmin (kaçırılan sahte / False Negative)
+    """
     y_pred = model.predict(X_test)
     cm = confusion_matrix(y_test, y_pred)
     fig, ax = plt.subplots(figsize=(5, 4))
@@ -69,9 +97,13 @@ def plot_confusion(model, name, X_test, y_test):
 
 
 def plot_comparison(results_df):
+    """
+    Tüm modellerin metriklerini yan yana çubuk grafikte karşılaştırır.
+    En iyi model kolayca görülür.
+    """
     metrics = ['Accuracy', 'Precision', 'Recall', 'F1', 'ROC-AUC']
     x = np.arange(len(metrics))
-    width = 0.25
+    width = 0.25  # Her modelin çubuk genişliği
     colors = ['#4C72B0', '#55A868', '#DD8452']
 
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -94,13 +126,19 @@ def plot_comparison(results_df):
 
 
 def plot_top_features(model, tfidf, top_n=20):
+    """
+    Lojistik Regresyon katsayılarına göre en ayırt edici kelimeleri gösterir.
+    Pozitif katsayı → sahte ilanı işaret eder
+    Negatif katsayı → gerçek ilanı işaret eder
+    """
     if not hasattr(model, 'coef_'):
-        return
+        return  # Sadece lineer modellerde katsayı var
     feature_names = tfidf.get_feature_names_out()
     n_tfidf = len(feature_names)
-    coef = model.coef_[0][:n_tfidf]  # sadece TF-IDF katsayıları
-    top_fake = np.argsort(coef)[-top_n:][::-1]
-    top_real = np.argsort(coef)[:top_n]
+    # Yalnızca TF-IDF katsayılarını al (yapısal özellikler hariç)
+    coef = model.coef_[0][:n_tfidf]
+    top_fake = np.argsort(coef)[-top_n:][::-1]  # En büyük katsayılar → sahte
+    top_real = np.argsort(coef)[:top_n]          # En küçük katsayılar → gerçek
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
     for ax, indices, title, color in [
@@ -122,25 +160,41 @@ def plot_top_features(model, tfidf, top_n=20):
 
 
 def run_modeling():
+    """Model eğitim pipeline'ını çalıştırır."""
     X_train, X_test, y_train, y_test = load_data()
     tfidf = joblib.load(f"{MODELS}/tfidf.pkl")
 
+    # --- Model Tanımları ---
     models = {
-        'Lojistik Regresyon': LogisticRegression(max_iter=1000, class_weight='balanced', random_state=42),
-        'Random Forest'     : RandomForestClassifier(n_estimators=200, class_weight='balanced', random_state=42, n_jobs=-1),
-        'Naive Bayes'       : MultinomialNB(alpha=0.1),
+        'Lojistik Regresyon': LogisticRegression(
+            max_iter=1000,          # Yakınsama için maksimum iterasyon
+            class_weight='balanced', # Sınıf ağırlıklarını otomatik dengele
+            random_state=42
+        ),
+        'Random Forest': RandomForestClassifier(
+            n_estimators=200,        # 200 karar ağacı
+            class_weight='balanced',
+            random_state=42,
+            n_jobs=-1                # Tüm CPU çekirdeklerini kullan
+        ),
+        'Naive Bayes': MultinomialNB(
+            alpha=0.1                # Laplace düzeltme katsayısı
+        ),
     }
 
     results = []
     for name, model in models.items():
         print(f"\n--- {name} eğitiliyor... ---")
-        model.fit(X_train, y_train)
+        model.fit(X_train, y_train)  # Model eğitimi
         metrics = evaluate(name, model, X_test, y_test)
         results.append(metrics)
         plot_confusion(model, name, X_test, y_test)
+        # Eğitilmiş modeli kaydet
         joblib.dump(model, f"{MODELS}/{name.lower().replace(' ', '_')}.pkl")
+        # Detaylı sınıflandırma raporu
         print(classification_report(y_test, model.predict(X_test), target_names=['Gerçek', 'Sahte']))
 
+    # --- Sonuçları Karşılaştır ---
     results_df = pd.DataFrame(results)
     print("\n" + "=" * 60)
     print("MODEL KARŞILAŞTIRMA TABLOSU")
@@ -150,9 +204,11 @@ def run_modeling():
 
     plot_comparison(results_df)
 
+    # En iyi Lojistik Regresyon modeliyle özellik önem grafiği
     lr_model = joblib.load(f"{MODELS}/lojistik_regresyon.pkl")
     plot_top_features(lr_model, tfidf)
 
+    # F1 skoruna göre en iyi modeli belirle
     best = results_df.loc[results_df['F1'].idxmax(), 'Model']
     print(f"\nEn iyi model (F1'e göre): {best}")
     return results_df
