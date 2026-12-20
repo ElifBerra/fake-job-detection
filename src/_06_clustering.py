@@ -17,6 +17,7 @@ import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
 import joblib
+import json
 import os
 import warnings
 
@@ -32,6 +33,63 @@ os.makedirs(FIGURES, exist_ok=True)
 
 N_CLUSTERS = 4   # Kac kume olusturulacak
 TOP_TERMS  = 10  # Her kumede gosterilecek kelime sayisi
+
+
+# Kume adlari: (aranan ifade, ad). Ad, kumenin one cikan ifadelerine bakilarak elle verildi.
+# Hicbir kural uymazsa kume "genel" sayilir. Sira degisse de adlar ifadeye gore bulunur.
+NAME_RULES = [
+    ("gas", "Petrol ve gaz sektörü"),
+    ("cash", "Evden, yarı zamanlı iş"),
+    ("bonus", "İşe alım ve bonus"),
+]
+DEFAULT_NAME = "Genel ve karışık"
+STRUCT = {"has_company_logo": "logo", "has_questions": "questions", "telecommuting": "telecommuting"}
+
+
+def cluster_name(terms):
+    """Kumenin one cikan ifadelerine gore adini bulur."""
+    text = " ".join(terms)
+    return next((name for keyword, name in NAME_RULES if keyword in text), DEFAULT_NAME)
+
+
+def structural_rates(data):
+    """Bir ilan grubunda logo / soru / uzaktan calisma oranlari (%)."""
+    return {key: round(float(data[col].fillna(0).mean() * 100), 1) for col, key in STRUCT.items()}
+
+
+def build_summary(fake_df, real_df, X, km, cluster_terms):
+    """
+    Her kume icin arayuzde gosterilecek ozeti hazirlar:
+    boyut, ifadeler, yapisal oranlar, sik basliklar ve kume merkezine en yakin ornek ilanlar.
+    """
+    # Her ilanin kendi kume merkezine uzakligi: en kucuk olanlar kumeyi en iyi temsil eder
+    distance = km.transform(X)[np.arange(len(fake_df)), fake_df['cluster'].to_numpy()]
+    fake_df = fake_df.assign(distance=distance)
+
+    clusters = []
+    for i in range(N_CLUSTERS):
+        group = fake_df[fake_df['cluster'] == i]
+        examples = group.nsmallest(3, 'distance')
+        clusters.append({
+            "id": i,
+            "name": cluster_name(cluster_terms[i]),
+            "size": int(len(group)),
+            "share": round(len(group) / len(fake_df) * 100, 1),
+            "terms": cluster_terms[i],
+            "rates": structural_rates(group),
+            "median_length": int(group['text'].str.len().median()),
+            "unique_titles": int(group['title'].nunique()),
+            "top_titles": [[t, int(c)] for t, c in group['title'].value_counts().head(5).items()],
+            "examples": [{"title": str(r['title']), "snippet": str(r['text'])[:300]}
+                         for _, r in examples.iterrows()],
+        })
+
+    return {
+        "clusters": clusters,
+        "all_fake": {"size": int(len(fake_df)), "rates": structural_rates(fake_df),
+                     "median_length": int(fake_df['text'].str.len().median())},
+        "real": {"rates": structural_rates(real_df), "median_length": int(real_df['text'].str.len().median())},
+    }
 
 
 def run_clustering():
@@ -70,6 +128,12 @@ def run_clustering():
         terms = [feature_names[ind] for ind in order_centroids[i, :TOP_TERMS]]
         cluster_terms[i] = terms
         print(f"Kume {i}: {', '.join(terms)}")
+
+    # --- Kume ozeti (arayuzdeki Kumeleme sekmesi bunu okur) ---
+    summary = build_summary(fake_df, df[df['fraudulent'] == 0], X, km, cluster_terms)
+    with open("outputs/cluster_summary.json", "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=1)
+    print("Kaydedildi: outputs/cluster_summary.json")
 
     # --- 2D Gorselllestirme ---
     # SVD ile 2 bilesene indir -> scatter plot icin koordinat

@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from views.charts import grouped_bar, horizontal_bar
+from views.cluster_section import show_clusters
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 FIGURES = Path(__file__).resolve().parent.parent / "outputs" / "figures"
@@ -106,23 +107,7 @@ with tab_compare:
     )
 
 with tab_clusters:
-    st.markdown(
-        "K-Means, **yalnızca sahte ilanlar** üzerinde çalıştırıldı (4 küme). Amaç sınıflandırma "
-        "değil, sahte ilanlarda ortak bir kalıp olup olmadığını keşfetmektir."
-    )
-    st.image(str(FIGURES / "07_clustering.png"))
-    st.image(str(FIGURES / "08_cluster_terms.png"))
-    st.markdown(
-        """
-- **Küme 2, klasik dolandırıcılık dili:** *part time, cash, home, free, from home, experience required*
-- **Küme 1, tek sektör:** *oil and gas, aker solutions*. Büyük olasılıkla tek bir şablonun tekrarı
-- **Küme 0:** *bonus, recruiting, candidates, your career*. İşe alım ve kariyer dili
-- **Küme 3:** *and, to, the, of*. Genel kelimeler baskın, belirgin bir kalıp yok
-
-Not: TF-IDF'te yaygın kelimeler (stop words) çıkarılmadığı için Küme 0 ve 3'te "the, and, to"
-görünüyor. Bu bir sınırlılıktır.
-"""
-    )
+    show_clusters()
 
 with tab_records:
     # --- Filtreler ---

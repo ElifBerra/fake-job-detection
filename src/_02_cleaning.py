@@ -84,7 +84,7 @@ def undersample(df, random_state=42):
     """
     Sinif dengesizligini gidermek icin undersampling uygular.
     Veri setinde ~%95 gercek, ~%5 sahte ilan var.
-    Hocanin onerisi: sahte ilan sayisi kadar gercek ilan al -> dengeli veri.
+    Yontem: sahte ilan sayisi kadar gercek ilan al -> dengeli veri.
     random_state=42: her calistirmada ayni sonucu garantiler (tekrarlanabilirlik)
     """
     fake = df[df['fraudulent'] == 1]              # Tum sahte ilanlar

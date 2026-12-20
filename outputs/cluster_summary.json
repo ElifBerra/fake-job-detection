@@ -1,0 +1,265 @@
+{
+ "clusters": [
+  {
+   "id": 0,
+   "name": "İşe alım ve bonus",
+   "size": 93,
+   "share": 13.8,
+   "terms": [
+    "and",
+    "bonus",
+    "recruiting",
+    "the",
+    "to",
+    "candidates",
+    "your",
+    "of",
+    "your career",
+    "new"
+   ],
+   "rates": {
+    "logo": 100.0,
+    "questions": 90.3,
+    "telecommuting": 0.0
+   },
+   "median_length": 4064,
+   "unique_titles": 56,
+   "top_titles": [
+    [
+     "Mobile Developer-Back End",
+     4
+    ],
+    [
+     "IC&E Technician",
+     3
+    ],
+    [
+     "Director of Technical Operations",
+     3
+    ],
+    [
+     "Technician Instrument & Controls",
+     2
+    ],
+    [
+     "Senior Software Engineer QA Automation",
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "title": "Senior QA Engineer",
+     "snippet": "Senior QA Engineer Aptitude Staffing Solutions has redesigned the recruiting wheel. Our innovative new platform cuts the recruiting time in half, yields scientifically-proven results and clients and candidates enjoy a pleasant experience through advanced, simple to use technology and a tenured, indu"
+    },
+    {
+     "title": "Communications Manager",
+     "snippet": "Communications Manager Aptitude Staffing Solutions has redesigned the recruiting wheel. Our innovative new platform cuts the recruiting time in half, yields scientifically-proven results and clients and candidates enjoy a pleasant experience through advanced, simple to use technology and a tenured, "
+    },
+    {
+     "title": "Director of Engineering | Applications",
+     "snippet": "Director of Engineering | Applications Aptitude Staffing Solutions has redesigned the recruiting wheel. Our innovative new platform cuts the recruiting time in half, yields scientifically-proven results and clients and candidates enjoy a pleasant experience through advanced, simple to use technology"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "name": "Petrol ve gaz sektörü",
+   "size": 49,
+   "share": 7.3,
+   "terms": [
+    "and gas",
+    "gas industry",
+    "aker",
+    "gas",
+    "oil and",
+    "aker solutions",
+    "oil",
+    "global",
+    "solutions",
+    "engineering"
+   ],
+   "rates": {
+    "logo": 59.2,
+    "questions": 0.0,
+    "telecommuting": 0.0
+   },
+   "median_length": 3696,
+   "unique_titles": 30,
+   "top_titles": [
+    [
+     "Lead Mechanical Engineer",
+     2
+    ],
+    [
+     "Discipline Manager Civil, Structural, Marine, Architectural",
+     2
+    ],
+    [
+     "Offshore Wellhead Technician",
+     2
+    ],
+    [
+     "QC Inspector",
+     2
+    ],
+    [
+     "Production Engineer",
+     2
+    ]
+   ],
+   "examples": [
+    {
+     "title": "Industrial Mechanic",
+     "snippet": "Industrial Mechanic Aker Solutions is a global provider of products, systems and services to the oil and gas industry. Our engineering, design and technology bring discoveries into production and maximize recovery from each petroleum field. We employ approximately 28,000 people in about 30 countries"
+    },
+    {
+     "title": "Mechanical Technician",
+     "snippet": "Mechanical Technician Aker Solutions is a global provider of products, systems and services to the oil and gas industry. Our engineering, design and technology bring discoveries into production and maximize recovery from each petroleum field. We employ approximately 28,000 people in about 30 countri"
+    },
+    {
+     "title": "Principal/Senior Mechanical Engineer (Package Equipment)",
+     "snippet": "Principal/Senior Mechanical Engineer (Package Equipment) Aker Solutions is a global provider of products, systems and services to the oil and gas industry. Our engineering, design and technology bring discoveries into production and maximize recovery from each petroleum field. We employ approximatel"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Evden, yarı zamanlı iş",
+   "size": 51,
+   "share": 7.6,
+   "terms": [
+    "part time",
+    "cash",
+    "home",
+    "part",
+    "free",
+    "experience required",
+    "time",
+    "from home",
+    "jobs",
+    "no any"
+   ],
+   "rates": {
+    "logo": 5.9,
+    "questions": 0.0,
+    "telecommuting": 39.2
+   },
+   "median_length": 546,
+   "unique_titles": 51,
+   "top_titles": [
+    [
+     "Admin Clerk Remote Position",
+     1
+    ],
+    [
+     "Customer Service Associate",
+     1
+    ],
+    [
+     "URGENT Job Full Time & Part Time, Cash Pay.",
+     1
+    ],
+    [
+     "CASH JOBS, Part Time Workers Needed.",
+     1
+    ],
+    [
+     "Part Time Job Work From Home, Daily Pay.",
+     1
+    ]
+   ],
+   "examples": [
+    {
+     "title": "Data Entry Typist",
+     "snippet": "Data Entry Typist  We are seeking individuals to be connected with companies who are hiring employees directly to work from their homes. You will find both full-time and part-time opportunities in a variety of career fields including but not limited to: data entry, customer support, billing, typing,"
+    },
+    {
+     "title": "Data Entry Office Support",
+     "snippet": "Data Entry Office Support  We are seeking individuals to be connected with companies who are hiring employees directly to work from their homes. You will find both full-time and part-time opportunities in a variety of career fields including but not limited to: data entry, customer support, billing,"
+    },
+    {
+     "title": "Full/PartTime Data Entry Work",
+     "snippet": "Full/PartTime Data Entry Work  We are seeking individuals to be connected with companies who are hiring employees directly to work from their homes. You will find both full-time and part-time opportunities in a variety of career fields including but not limited to: data entry, customer support, bill"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Genel ve karışık",
+   "size": 479,
+   "share": 71.3,
+   "terms": [
+    "and",
+    "to",
+    "the",
+    "of",
+    "in",
+    "with",
+    "for",
+    "is",
+    "as",
+    "we"
+   ],
+   "rates": {
+    "logo": 24.4,
+    "questions": 26.9,
+    "telecommuting": 6.9
+   },
+   "median_length": 1590,
+   "unique_titles": 382,
+   "top_titles": [
+    [
+     "Administrative Assistant",
+     14
+    ],
+    [
+     "Customer Service Representative",
+     10
+    ],
+    [
+     "Data Entry",
+     9
+    ],
+    [
+     "Executive Chef",
+     5
+    ],
+    [
+     "Payroll Clerk",
+     5
+    ]
+   ],
+   "examples": [
+    {
+     "title": "Customer Service Representative",
+     "snippet": "Customer Service Representative  We are a leading outsourced contact solutions provider that specializes in creating personalized call center solutions. We are a trusted business partner with a variety of clients across various industries including ecommerce, government, telecommunications and retai"
+    },
+    {
+     "title": "Administrative Manager",
+     "snippet": "Administrative Manager  This position is a full-time, salaried position with a generous benefits package and the potential for individual and company performance-based bonuses.The Administrative Manager (Admin) will perform a wide range of reception and administrative duties in addition to providing"
+    },
+    {
+     "title": "CUSTOMER SERVICE AGENT",
+     "snippet": "CUSTOMER SERVICE AGENT Aegis is a global business services provider in the area of experience management. We provide a suite of solutions for our clients, from strategy and design to implementation and execution, that help global brands deliver memorable end-customer experiences.With a presence in 5"
+    }
+   ]
+  }
+ ],
+ "all_fake": {
+  "size": 672,
+  "rates": {
+   "logo": 36.0,
+   "questions": 31.7,
+   "telecommuting": 7.9
+  },
+  "median_length": 1836
+ },
+ "real": {
+  "rates": {
+   "logo": 82.5,
+   "questions": 50.0,
+   "telecommuting": 4.1
+  },
+  "median_length": 2625
+ }
+}
