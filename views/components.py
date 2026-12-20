@@ -5,6 +5,13 @@ Birden fazla sayfada kullanilan ortak arayuz parcalari.
 import streamlit as st
 
 
+def reset_analysis():
+    """Analiz sayfasini sifirlar: eski sonuc silinir, form bosaltilir."""
+    st.session_state.pop("last_id", None)
+    # Form anahtari degisince Streamlit formu bos olarak yeniden olusturur
+    st.session_state["form_id"] = st.session_state.get("form_id", 0) + 1
+
+
 def show_result(record):
     """Tahmin sonucunu kart seklinde gosterir."""
     fake_prob = record["fake_prob"]

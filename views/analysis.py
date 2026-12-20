@@ -7,7 +7,7 @@ import streamlit as st
 
 from src.history_db import add_query, list_queries
 from src.model_service import MODEL_FILES, predict
-from views.components import show_result, show_signals
+from views.components import reset_analysis, show_result, show_signals
 
 st.title("İlan Analizi")
 st.caption(
@@ -16,7 +16,7 @@ st.caption(
 )
 
 # Form: butona basilana kadar sayfa yeniden calismaz
-with st.form("analysis_form"):
+with st.form(f"analysis_form_{st.session_state.get('form_id', 0)}"):
     col1, col2 = st.columns(2)
     title = col1.text_input("İş başlığı", placeholder="Software Engineer")
     location = col2.text_input("Konum", placeholder="US, NY, New York")
@@ -29,10 +29,11 @@ with st.form("analysis_form"):
     benefits = st.text_area("Yan haklar", height=80)
 
     # Yapisal ozellikler (evet / hayir)
-    col5, col6, col7 = st.columns(3)
-    has_logo = col5.toggle("Şirket logosu var", value=True)
-    has_questions = col6.toggle("Başvuru soruları var")
-    telecommuting = col7.toggle("Uzaktan çalışma")
+    # Yatay dizilim: ekran daralirsa yazilar kesilmeden alt satira gecer
+    with st.container(horizontal=True):
+        has_logo = st.toggle("Şirket logosu var", value=True)
+        has_questions = st.toggle("Başvuru soruları var")
+        telecommuting = st.toggle("Uzaktan çalışma")
 
     model_name = st.selectbox("Sınıflandırma modeli", list(MODEL_FILES))
     submitted = st.form_submit_button("Analiz et", type="primary", width="stretch")
@@ -68,3 +69,7 @@ if last:
     st.subheader(f"Sonuç: {last['title']}")
     show_result(last)
     show_signals(last)
+    # Sonucu kapatip bos forma donmek icin
+    if st.button("Yeni analiz yap", width="stretch"):
+        reset_analysis()
+        st.rerun()
