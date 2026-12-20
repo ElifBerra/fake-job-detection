@@ -17,7 +17,9 @@ analysis_page = st.Page("views/analysis.py", title="Yeni Analiz", icon=":materia
 history_page = st.Page("views/history.py", title="Sorgu Geçmişi", icon=":material/forum:")
 dataset_page = st.Page("views/dataset.py", title="Veri Seti", icon=":material/table_chart:")
 
-pages = [analysis_page, history_page, dataset_page]
+performance_page = st.Page("views/performance.py", title="Model Performansı", icon=":material/monitoring:")
+
+pages = [analysis_page, history_page, dataset_page, performance_page]
 # Hazir menu gizlenir, baglantilar uygulama adinin altina elle eklenir
 page = st.navigation(pages, position="hidden")
 
@@ -30,6 +32,7 @@ with st.sidebar:
         st.switch_page(analysis_page)
     st.page_link(history_page)
     st.page_link(dataset_page)
+    st.page_link(performance_page)
     st.divider()
 
     # Son 8 sorgu, en yenisi ustte

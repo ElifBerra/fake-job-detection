@@ -231,3 +231,6 @@ outputs/models/
 # Görselleri takip et
 !outputs/figures/
 !outputs/figures/*.png
+
+# Arayuzun okudugu degerlendirme sonuclari
+!outputs/evaluation_results.csv
