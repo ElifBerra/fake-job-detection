@@ -2,6 +2,11 @@
 Sayfa 3: Veri Seti
 Projede kullanilan EMSCAD veri setini incelemeye yarar:
 ozet sayilar, grafikler, filtreleme ve tek ilan detayi.
+
+BU DOSYADA NE VAR: veri asamasi secimi (ham / temiz / dengeli), ozet kutulari ve bes sekme
+(Kayitlar, Grafikler, Karsilastirma, Kumeleme, Sutunlar). Kumeleme sekmesi views/cluster_section.py icindedir.
+SAYILAR HANGI VERIDEN? Ustteki kutular ve tum sekmeler, secilen asamanin dosyasindan hesaplanir
+(ham: 17.880, temiz: 15.562, dengeli: 1.344 ilan). Egitim/test ayrimi bu sayfada yoktur.
 """
 
 from pathlib import Path
@@ -137,6 +142,7 @@ with tab_records:
         view[["sinif", "title", "location", "employment_type", "industry"]],
         hide_index=True,
         width="stretch",
+        # 380 piksel: tablo sayfaya sigsin diye (gorunum).
         height=380,
         on_select="rerun",
         selection_mode="single-row",

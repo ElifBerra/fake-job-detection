@@ -1,6 +1,8 @@
 """
 Tum adimlari sirayla calistir.
 Proje kok dizininden:  python src/run_all.py
+
+BU DOSYA: 7 adimin hepsini sirayla calistirir (01 yukle, 02 temizle+dengele, 03 grafik, 04 ozellik, 05 model, 06 kumeleme, 07 degerlendirme).
 """
 
 import sys

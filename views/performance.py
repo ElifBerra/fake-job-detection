@@ -2,6 +2,9 @@
 Sayfa 4: Model Performansi
 Modellerin test sonuclarini, veri sizintisi kontrollerini, esik analizini
 ve hata orneklerini gosterir. Sayilar src/_07_evaluation.py tarafindan uretilir.
+
+BU DOSYADA NE VAR: F1 ozeti, uc test sekmesi (tablo + karisiklik matrisi), karar esigi analizi,
+hata ornekleri, veri sizintisi kontrolleri ve yorum metni. Tum sayilar src/_07_evaluation.py sonuc dosyalarindan okunur.
 """
 
 import json
@@ -116,6 +119,8 @@ st.markdown(
     f"{sizes['balanced']:,} dengeli ilan \u2192 {checks['train_size']:,} e\u011fitim"
 )
 # Kontrol tablosu satirlari: (kontrol, sonuc, sorun yok mu?)
+# '< 10': gercek ilanlarda yakin kopya orani %10'un altindaysa sorun yok sayilir (elle secilen sinir).
+# Sahte ilanlarda oran %30.6 oldugu icin satir uyari (!) gosterir; bu sablonla uretilen sahte ilanlarin dogasidir, kod hatasi degildir.
 rows = [
     ("E\u011fitim ve testte ayn\u0131 ilan numaras\u0131", f"{checks['id_overlap']} ilan", checks["id_overlap"] == 0),
     ("E\u011fitim ve testte birebir ayn\u0131 metin", f"{checks['text_overlap']} ilan", checks["text_overlap"] == 0),

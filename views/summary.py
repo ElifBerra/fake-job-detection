@@ -3,6 +3,8 @@ Sayfa 5: Proje Ozeti
 Yontem, tasarim kararlari ve sonuclarin tek sayfada ozeti.
 Her karar icin kanitin gosterildigi sayfaya baglanti vardir.
 Sayilar sonuc dosyalarindan okunur, boylece sayfa guncel kalir.
+
+BU DOSYADA NE VAR: amac, yontem tablosu, 6 tasarim karari (her birinin kanit sayfasina baglantisi), sonuc ozeti, sinirliliklar.
 """
 
 import json

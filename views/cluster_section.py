@@ -2,6 +2,18 @@
 Kumeleme bolumu (Veri Seti sayfasinin "Kumeleme" sekmesi).
 Once tek tabloda tum kumeler, sonra secilen kumenin ayrintisi gosterilir.
 Sayilar src/_06_clustering.py tarafindan outputs/cluster_summary.json dosyasina yazilir.
+
+BU DOSYADA NE VAR:
+- interpret      : her kume icin sayilara bakarak kisa yorum uretir
+- show_clusters  : ozet tablo, kume secimi, ornek ilanlar ve grafikler
+
+TABLODAKI SAYILAR HANGI VERIDEN?
+- Kume satirlari: temiz verideki 672 sahte ilan (egitim/test ayrimi yok).
+- 'Gercek ilanlar (karsilastirma)': temiz verideki 14.890 gercek ilan.
+- Medyan uzunluk: ilanin 'text' sutununun (baslik + sirket profili + aciklama + gereksinimler + yan haklar)
+  karakter sayisinin ORTANCASI; yani ilanlarin yarisi bundan kisa, yarisi uzundur. Ortalama yerine ortanca
+  kullanilir cunku cok uzun birkac ilan ortalamayi bozar.
+- Logo / Soru / Uzaktan: o kumedeki ilanlarin yuzde kacinda ozellik 1 (var).
 """
 
 import json
@@ -66,6 +78,7 @@ def show_clusters():
 
     # --- Tek tablo: tum kumeler + karsilastirma satirlari ---
     # pct: 82.5 -> "%82" gibi yuzde yazisi
+    # pct: 82.5 -> '%82' (yuvarlayip yuzde isareti ekler).
     pct = lambda value: f"%{value:.0f}"
     # Her kume icin bir tablo satiri
     rows = [

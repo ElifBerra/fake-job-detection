@@ -1,6 +1,9 @@
 """
 Adim 1: Veri Yukleme ve Ilk Inceleme
 Ham veriyi yukler, temel istatistikleri ve eksik degerleri raporlar.
+
+BU DOSYADA NE VAR: load_data (CSV'yi okur), report (boyut, sinif dagilimi, eksik deger, veri tipi raporu).
+Ham veri: 17.880 ilan, 18 sutun, %4.8'i sahte.
 """
 
 import pandas as pd

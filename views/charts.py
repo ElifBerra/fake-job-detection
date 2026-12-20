@@ -2,6 +2,8 @@
 Grafik yardimcilari.
 Streamlit'in hazir grafikleri fare tekeriyle yakinlasir; sayfa kaydirilirken
 grafik bozulur. Burada ayni grafikler yakinlastirma kapali (altair) cizilir.
+
+BU DOSYADA NE VAR: grouped_bar (gruplu cubuk), horizontal_bar (yatay cubuk), lines (cizgi). Uc fonksiyon da Altair ile cizilir.
 """
 
 import altair as alt

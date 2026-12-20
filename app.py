@@ -2,6 +2,9 @@
 Sahte Is Ilani Tespiti - Web Arayuzu (ana dosya)
 Sayfalar views/ klasorundedir, bu dosya sayfa duzenini ve sol menuyu kurar.
 Calistirma: python -m streamlit run app.py
+
+BU DOSYADA NE VAR: sayfa ayari, 5 sayfanin tanimi, sol menu (Yeni Analiz dugmesi, baglantilar, son 8 sorgu).
+Sayfalarin kendisi views/ klasorundedir.
 """
 
 import streamlit as st
@@ -48,6 +51,7 @@ with st.sidebar:
         # Kirmizi nokta: sahte bulundu, yesil nokta: gercek bulundu
         dot = "\U0001f534" if q["prediction"] == 1 else "\U0001f7e2"
         # Tiklaninca gecmis sayfasinda o sorgu acilir
+        # [:28]: baslik dugmeye sigsin diye ilk 28 karakter.
         if st.button(f"{dot} {q['title'][:28]}", key=f"recent_{q['id']}", width="stretch"):
             st.session_state["selected_id"] = q["id"]
             st.switch_page(history_page)

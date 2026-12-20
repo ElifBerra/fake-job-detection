@@ -20,6 +20,26 @@ Metrikler:
 - Recall   : Gercek sahtelerden kacini yakaladik
 - F1       : Precision ve Recall'in harmonik ortalamasi (dengesiz veri icin onemli)
 - ROC-AUC  : Modelin ayirt etme gucu (1.0 = mukemmel)
+
+NEDEN SADECE BU 3 MODEL?
+- Dersin istedigi/sectigimiz uc modeldir ve uc farkli aileyi temsil eder: Lojistik Regresyon (dogrusal),
+  Random Forest (karar agaci toplulugu), Naive Bayes (olasilik tabanli).
+- SVM, XGBoost, sinir agi, BERT gibi modeller DENENMEDI; bu bir sinirliliktir (gelecek calisma).
+
+HANGISINI KULLANDIK, NEDEN?
+- Uygulamada uc model de secilebilir; varsayilan Random Forest.
+- Dengeli testte Random Forest F1, recall ve ROC-AUC'de en iyi. Gercek dagilim testinde ise
+  Naive Bayes F1'de biraz onde (0.502 - 0.469), Random Forest ise en cok sahteyi yakaliyor (recall 0.94).
+  Yani "tek en iyi model" yok; kacirmamak onemliyse Random Forest, yanlis alarm azaltmak onemliyse Naive Bayes.
+
+BU DOSYADA NE VAR:
+- load_data          : 04. adimda kaydedilen egitim/test matrislerini yukler
+- evaluate           : testte accuracy, precision, recall, F1, ROC-AUC hesaplar
+- plot_confusion     : karisiklik matrisi resmi
+- plot_comparison    : modelleri yan yana karsilastiran grafik
+- plot_top_features  : Lojistik Regresyon'un en ayirt edici kelimeleri
+- run_modeling       : uc modeli EGITIM setiyle egitir, TEST setinde olcer, modelleri kaydeder
+Bu dosyadaki metrikler DENGELI test setindedir (269 ilan). Gercek dagilim testi 07. adimdadir.
 """
 
 import pandas as pd
@@ -104,6 +124,7 @@ def plot_comparison(results_df):
     """
     metrics = ['Accuracy', 'Precision', 'Recall', 'F1', 'ROC-AUC']
     x = np.arange(len(metrics))
+    # 0.25: uc modelin cubugu yan yana sigsin diye (3 x 0.25 < 1).
     width = 0.25  # Her modelin cubuk genisligi
     colors = ['#4C72B0', '#55A868', '#DD8452']
 
@@ -115,6 +136,7 @@ def plot_comparison(results_df):
 
     ax.set_xticks(x + width)
     ax.set_xticklabels(metrics)
+    # Skorlar 0-1 arasi; 1.1: ustte bosluk kalsin.
     ax.set_ylim(0, 1.1)
     ax.set_ylabel('Skor')
     ax.set_title('Model Karsilastirmasi', fontsize=13, pad=12)
@@ -127,6 +149,7 @@ def plot_comparison(results_df):
     print("Kaydedildi: 05_model_comparison.png")
 
 
+# top_n=20: grafikte her iki yonde 20 kelime gosterilir (okunakli olsun diye).
 def plot_top_features(model, tfidf, top_n=20):
     """
     Lojistik Regresyon katsayilarina gore en ayirt edici kelimeleri gosterir.
@@ -167,15 +190,21 @@ def run_modeling():
     tfidf = joblib.load(f"{MODELS}/tfidf.pkl")
 
     # --- Model Tanimlari ---
+    # Hiperparametreler (max_iter, n_estimators, alpha) ayarlanarak aranmadi; yaygin degerlerle elle verildi.
+    # max_iter=1000: varsayilan 100 yakinsama icin yetmeyebilir, 1000 guvenli.
+    # n_estimators=200: agac sayisi; 100-500 arasi yaygin, fazlasi sureyi uzatir kazanci azdir.
+    # alpha=0.1: Naive Bayes'te egitimde gorulmeyen kelimeye sifir olasilik verilmesin diye eklenen kucuk sayi (varsayilan 1.0; 0.1 metinde yaygin).
     models = {
         'Lojistik Regresyon': LogisticRegression(
             max_iter=1000,           # Yakinsama icin maksimum iterasyon
             class_weight='balanced', # Sinif agirliklarini otomatik dengele
+            # random_state=42: sabit tohum; her calistirmada ayni rastgele secim/sonuc cikar (tekrarlanabilirlik). 42'nin ozel bir anlami yok, yazilimda yaygin bir gelenek; ayarlanarak secilmedi.
             random_state=42
         ),
         'Random Forest': RandomForestClassifier(
             n_estimators=200,        # 200 karar agaci
             class_weight='balanced',
+            # random_state=42: sabit tohum; her calistirmada ayni rastgele secim/sonuc cikar (tekrarlanabilirlik). 42'nin ozel bir anlami yok, yazilimda yaygin bir gelenek; ayarlanarak secilmedi.
             random_state=42,
             n_jobs=-1                # Tum CPU cekirdeklerini kullan
         ),

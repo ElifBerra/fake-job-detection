@@ -1,5 +1,7 @@
 """
 Birden fazla sayfada kullanilan ortak arayuz parcalari.
+
+BU DOSYADA NE VAR: reset_analysis (formu sifirla), show_result (sonuc karti), show_explanation (neden grafigi), show_signals (yapisal uyarilar).
 """
 
 import pandas as pd

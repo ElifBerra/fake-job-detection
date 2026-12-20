@@ -12,6 +12,30 @@ Uretilen dosyalar:
 - outputs/evaluation_results.csv : metrik tablosu
 - outputs/evaluation_info.json   : kontroller, esik analizi, hata ornekleri
 - outputs/demo_examples.json     : arayuzdeki hazir ornek ilanlar
+
+BU DOSYADA NE VAR:
+- build_test_sets      : dengeli test (269) ve gercek dagilim testi (134 sahte + 2969 gercek) kurar
+- metrics_row          : bir model ve bir test icin tum metrikleri hesaplar
+- threshold_table      : karar esigi 0.1 ... 0.9 iken precision / recall / F1 / yanlis alarm
+- similarity_to_train  : her test ilaninin egitimdeki en benzer ilana benzerligi (kosinus)
+- leakage_checks       : veri sizintisi kontrolleri (ayni ilan numarasi, ayni metin, TF-IDF kontrolu, yakin kopya orani)
+- error_examples       : en kotu yanlis alarmlar ve kacan sahteler
+- demo_examples        : arayuzdeki 3 hazir ornek (sahte, gercek, sinirda)
+- run_evaluation       : hepsini calistirir, outputs/ altina csv ve json yazar
+
+HANGI TEST NEYE GORE?
+- Dengeli test      : 04. adimdaki 269 ilanlik TEST seti (134 sahte, 135 gercek). Gercek ilanlar undersampling ile secilmisti.
+- Gercek dagilim    : ayni 134 test sahtesi + temiz veriden, EGITIMDE KULLANILMAMIS 2969 gercek ilan (gercek hayat orani, ~%4 sahte).
+                      Test setine undersampling uygulanmadi.
+- Benzersiz ilan    : gercek dagilim testinden, egitimdeki bir ilana %90+ benzeyenler cikarilir (93 sahte + 2748 gercek).
+- HAM veriyle test yapilmadi: ham veride birebir ayni tekrar ilanlar var (2001); bunlar egitim ve teste dagilip sonucu sisirirdi.
+  Tum testler TEMIZLENMIS veri uzerindedir.
+
+KARAR ESIGI: uygulamada esik DEGISTIRILMEDI, model varsayilan 0.5 ile karar verir (model.predict).
+Esik analizi sadece Model Performansi sayfasinda "esigi degistirsek ne olurdu" gostergesidir.
+
+HATA ORNEKLERI NEDEN SADECE RANDOM FOREST? Uygulamanin varsayilan modeli o; sayfa kisa kalsin diye tek model secildi.
+Diger modellerin hatalari farkli olabilir.
 """
 
 import json
@@ -37,6 +61,7 @@ MODEL_FILES = {
 }
 # Denenecek karar esikleri: 0.1, 0.2, ... 0.9
 THRESHOLDS = [round(t, 2) for t in np.arange(0.1, 0.95, 0.1)]
+# 0.90: elle secilen siki bir sinir (1.0 = birebir ayni, 0.90 = cok buyuk olcude ayni kelimeler). Ayarlanmadi.
 SIMILARITY_LIMIT = 0.90   # bu degerin ustu "neredeyse ayni ilan" sayilir
 
 
@@ -55,8 +80,12 @@ def build_test_sets():
     unused = full[~full["job_id"].isin(train["job_id"])]
 
     # Gercek hayattaki oran: temiz veride 1 sahteye kac gercek dusuyor
+    # Temiz veride 1 sahteye kac gercek ilan dusuyor (14.890 / 672 = ~22). Test sahteleri bu oranla carpilarak
+    # gercek hayattaki dagilima yakin bir test seti kurulur.
     ratio = (full["fraudulent"] == 0).sum() / (full["fraudulent"] == 1).sum()
     fake = test[test["fraudulent"] == 1]
+    # Gercek ilanlar yalnizca EGITIMDE KULLANILMAMIS olanlardan secilir (model onlari hic gormedi).
+    # random_state=42: sabit tohum; her calistirmada ayni rastgele secim/sonuc cikar (tekrarlanabilirlik). 42'nin ozel bir anlami yok, yazilimda yaygin bir gelenek; ayarlanarak secilmedi.
     real = unused[unused["fraudulent"] == 0].sample(n=round(len(fake) * ratio), random_state=42)
     realistic = pd.concat([fake, real])
 
@@ -140,12 +169,14 @@ def leakage_checks(train, realistic, best, tfidf, sizes):
     }
 
 
+# n=3: her iki hata turunden en kotu 3 ornek gosterilir.
 def error_examples(data, prob, n=3):
     """En kotu yanlis alarmlar ve kacan sahteler (kisa ozetleriyle)."""
     data = data.assign(prob=prob)
 
     def pack(rows):
         return [{"title": r["title"], "prob": round(float(r["prob"]), 2),
+                 # [:220]: ilanin ilk 220 karakteri onizleme olarak saklanir.
                  "snippet": str(r["text"])[:220].replace("\n", " ")} for _, r in rows.iterrows()]
 
     false_pos = data[data["fraudulent"] == 0].nlargest(n, "prob")
@@ -156,6 +187,7 @@ def error_examples(data, prob, n=3):
 def demo_examples(data, prob):
     """Arayuz icin test setinden uc hazir ilan: sahte, gercek, sinirda."""
     data = data.assign(prob=prob)
+    # 2500 karakter altindaki ilanlar secilir: formda rahat gorunsun (sadece demo icin).
     data = data[data["text"].str.len() < 2500]   # formda rahat gorunsun
 
     def pick(row, label):
@@ -173,6 +205,9 @@ def demo_examples(data, prob):
 
     fake = data[data["fraudulent"] == 1].nlargest(1, "prob").iloc[0]
     real = data[data["fraudulent"] == 0].nsmallest(1, "prob").iloc[0]
+    # 'Sinirda' = Random Forest'in sahte olasiligi 0.5'e en yakin olan ilan (model kararsiz). Gercek sinifina bakilmaz;
+    # bu ilan 0.50 cikti. Tam 0.5'te model 'gercek' der (sahte demek icin olasilik 0.5'ten buyuk olmali),
+    # bu yuzden ekranda 'gercek' sonucu gorulur.
     border = data.iloc[(data["prob"] - 0.5).abs().argsort()[:1]].iloc[0]
     return [pick(fake, "Sahte \u00f6rnek"), pick(real, "Ger\u00e7ek \u00f6rnek"), pick(border, "S\u0131n\u0131rda \u00f6rnek")]
 
@@ -207,6 +242,7 @@ def run_evaluation():
             # Esik analizi, hata ornekleri ve hazir ornekler yalnizca gercek dagilim testinden uretilir
             if scenario == "Ger\u00e7ek da\u011f\u0131l\u0131m testi":
                 thresholds[name] = threshold_table(y, prob)
+                # Hata ve demo ornekleri yalnizca Random Forest'tan alinir (uygulamanin varsayilan modeli).
                 if name == "Random Forest":
                     info["errors"] = error_examples(data, prob)
                     examples = demo_examples(data, prob)

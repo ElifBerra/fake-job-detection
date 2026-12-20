@@ -2,6 +2,9 @@
 Sorgu gecmisi veritabani (SQLite).
 SQLite Python ile birlikte gelir: sunucu kurmak gerekmez,
 tum kayitlar tek bir dosyada (data/history.db) tutulur.
+
+BU DOSYADA NE VAR: add_query (kaydet), list_queries (listele), delete_query (tek sil), clear_queries (hepsini sil).
+Veritabani yerel bir dosyadir (data/history.db); internet gerekmez.
 """
 
 import sqlite3

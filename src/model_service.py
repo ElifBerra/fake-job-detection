@@ -1,6 +1,13 @@
 """
 Model servisi: egitilmis modelleri yukler, tahmin yapar ve karari aciklar.
 Arayuz kodu ile makine ogrenmesi kodu birbirinden ayri tutulur.
+
+BU DOSYADA NE VAR:
+- load_models : egitilmis TF-IDF ve 3 modeli diskten bir kez yukler
+- _features   : kullanicinin girdigi ilani modelin bekledigi sayisal satira cevirir (egitimdeki ayni islemler)
+- predict     : (tahmin, sahte olasiligi) dondurur
+- explain     : her kelimeyi tek tek kapatip karara etkisini olcer (occlusion)
+Internet gerekmez: modeller outputs/models/ icindeki dosyalardan yuklenir.
 """
 
 from pathlib import Path
@@ -60,11 +67,13 @@ def predict(record):
     tfidf, models = load_models()
     x = _features(record, tfidf)
     model = models[record["model_name"]]
+    # model.predict varsayilan esik 0.5'i kullanir (sahte olasiligi 0.5'ten buyukse 1).
     prediction = int(model.predict(x)[0])
     fake_prob = float(model.predict_proba(x)[0][1])
     return prediction, fake_prob
 
 
+# top_n=8: grafikte en etkili 8 oge gosterilir (okunabilirlik).
 def explain(record, top_n=8):
     """
     Karari aciklar: her kelime/ozellik tek tek "kapatilinca" sahte olasiligi
@@ -96,4 +105,5 @@ def explain(record, top_n=8):
     ]
     effects = base - changed          # kapatinca dusuyorsa o oge sahte yonunde itiyordu
     order = np.argsort(-np.abs(effects))[:top_n]
+    # 1e-9: pratikte sifir olan etkileri eler.
     return [(labels[i], float(effects[i])) for i in order if abs(effects[i]) > 1e-9]

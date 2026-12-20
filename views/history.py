@@ -2,6 +2,8 @@
 Sayfa 2: Sorgu Gecmisi
 Gecmis sorgular sohbet (chat) gorunumunde listelenir:
 kullanicinin gonderdigi ilan bir mesaj, modelin cevabi diger mesajdir.
+
+BU DOSYADA NE VAR: gecmis sorgularin sohbet gorunumu, ozet kutulari, tek sorgu silme, tum gecmisi temizleme.
 """
 
 import streamlit as st

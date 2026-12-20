@@ -5,6 +5,15 @@ Verinin yapisini gorsel olarak anlamak icin grafikler uretir:
 - Eksik deger oranlari
 - Metin uzunlugu dagilimi (sahte vs gercek)
 - Yapisal ozellikler (logo, soru, uzaktan calisma)
+
+BU DOSYADA NE VAR:
+- plot_class_distribution    : sahte/gercek sayisi (01_class_distribution.png)
+- plot_missing_heatmap       : sutunlardaki eksik deger orani (02_missing_values.png)
+- plot_text_length           : metin uzunlugu dagilimi (03_text_length.png)
+- plot_structural_features   : logo / soru / uzaktan calisma orani (04_structural_features.png)
+- run_eda                    : hepsini temizlenmis veri (data/cleaned_full.csv) uzerinde calistirir
+Bu adim modeli etkilemez; sadece veriyi anlamak ve sunumda gostermek icin grafik uretir.
+Grafik sayilari (figsize, dpi, bins) yalnizca gorunumdur, sonucu degistirmez.
 """
 
 import pandas as pd
@@ -36,14 +45,17 @@ def plot_class_distribution(df):
     bars = ax.bar(labels, counts.values, color=colors, edgecolor='white', linewidth=1.5)
     # Her cubugun ustune degeri yaz
     for bar, val in zip(bars, counts.values):
+        # +50: yazi cubuga yapismasin diye 50 ilan yukseginde durur.
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 50,
                 f'{val:,}', ha='center', va='bottom', fontsize=11, fontweight='bold')
     ax.set_title('Sinif Dagilimi (Ham Veri)', fontsize=13, pad=12)
     ax.set_ylabel('Ilan Sayisi')
+    # 1.15: cubugun ustundeki yaziya yer kalsin diye en buyuk degerin %15 ustune kadar cizilir.
     ax.set_ylim(0, counts.max() * 1.15)
     ax.grid(axis='y', alpha=0.3)
     ax.spines[['top', 'right']].set_visible(False)
     plt.tight_layout()
+    # dpi=150: resim cozunurlugu (yuksek = net ama buyuk dosya).
     plt.savefig(f"{FIGURES}/01_class_distribution.png", dpi=150)
     plt.close()
     print("Kaydedildi: 01_class_distribution.png")
@@ -85,6 +97,8 @@ def plot_text_length(df):
     for label, color, name in [(0, '#4C72B0', 'Gercek'), (1, '#DD8452', 'Sahte')]:
         subset = df[df['fraudulent'] == label]['text_len']
         # density=True: farkli buyuklukteki gruplari karsilastirmak icin normalize et
+        # bins=60: histogramda 60 cubuk; okunakli olsun diye secildi, sonucu etkilemez.
+        # alpha=0.6: saydamlik; iki grup ust uste gorunsun diye.
         ax.hist(subset, bins=60, alpha=0.6, color=color,
                 label=f'{name} (medyan={subset.median():.0f})', density=True)
     ax.set_title('Metin Uzunlugu Dagilimi (Sahte vs Gercek)', fontsize=13, pad=12)
@@ -117,6 +131,7 @@ def plot_structural_features(df):
         grouped.plot(kind='bar', ax=ax, color=['#4C72B0', '#DD8452'], edgecolor='white', rot=0)
         ax.set_title(title, fontsize=11)
         ax.set_ylabel('Oran (%)')
+        # 110: yuzde cubuklarinin ustundeki yaziya yer birakir (en fazla %100).
         ax.set_ylim(0, 110)
         ax.grid(axis='y', alpha=0.3)
         ax.spines[['top', 'right']].set_visible(False)

@@ -1,6 +1,9 @@
 """
 Sayfa 1: Yeni Analiz
 Kullanici ilan bilgilerini girer, sonuc gosterilir ve gecmise kaydedilir.
+
+BU DOSYADA NE VAR: ilan formu, hazir ornek dugmeleri, tahmin ve sonuc gosterimi, sonucu veritabanina kaydetme.
+Tahmin src/model_service.py icindeki predict ile yapilir.
 """
 
 import json
@@ -46,7 +49,7 @@ st.caption(
 # Hazir ornekler: veri setinden, egitimde kullanilmamis gercek ilanlar
 if EXAMPLES_PATH.exists():
     examples = json.loads(EXAMPLES_PATH.read_text(encoding="utf-8"))
-    st.caption("Haz\u0131r \u00f6rnek ile doldur:")
+    st.caption("Haz\u0131r \u00f6rnek ile doldur. S\u0131n\u0131rda \u00f6rnek: modelin karars\u0131z kald\u0131\u011f\u0131, sahte olas\u0131l\u0131\u011f\u0131 %50'ye en yak\u0131n iland\u0131r.")
     with st.container(horizontal=True):
         for example in examples:
             st.button(example["label"], on_click=load_example, args=(example,), key=f"ex_{example['label']}_{fid}")
@@ -61,6 +64,7 @@ with st.form(f"analysis_form_{fid}"):
     location = col2.text_input("Konum", placeholder="US, NY, New York", key=f"location_{fid}")
 
     # Aciklama zorunlu alan, digerleri bos birakilabilir
+    # height=... : kutu yuksekligi (piksel); sadece gorunum.
     description = st.text_area("\u0130lan a\u00e7\u0131klamas\u0131 *", height=180, key=f"description_{fid}")
 
     # Sirket profili ve gereksinimler yan yana

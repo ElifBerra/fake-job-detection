@@ -16,6 +16,16 @@ Bu adimda metin ve yapisal verileri sayisal ozelliklere donusturuyoruz:
 Veri sizintisi (data leakage) onlemi:
 Once egitim/test bolunur, TF-IDF SADECE egitim metinlerinden ogrenilir.
 Test ilanlari kelime dagarcigini ve IDF agirliklarini etkilemez.
+
+BU DOSYADA NE VAR:
+- TFIDF_PARAMS   : TF-IDF ayarlari (tek yerde; kontrol adimi da ayni ayarlari kullanir)
+- split_data     : dengeli veriyi %80 egitim / %20 test boler (1344 -> 1075 egitim, 269 test)
+- to_matrix      : bir ilan tablosunu TF-IDF + 3 yapisal ozellikten olusan sayisal matrise cevirir
+- build_features : once boler, TF-IDF'i SADECE egitimde ogrenir, matrisleri outputs/models/ icine kaydeder
+
+KIM NEYE GORE EGITILDI?
+- TF-IDF (kelime listesi ve IDF agirliklari): yalnizca 1075 egitim ilaninin metninden ogrenilir.
+- Test ilanlari bu kelime dagarcigina gore SADECE donusturulur, ona katki yapmaz (veri sizintisi onlemi).
 """
 
 import pandas as pd
@@ -31,6 +41,10 @@ os.makedirs("outputs/models", exist_ok=True)
 STRUCT_COLS = ['telecommuting', 'has_company_logo', 'has_questions']
 
 # TF-IDF ayarlari tek yerde durur, kontrol adimi da ayni ayarlari kullanir
+# Bu sayilar (5000, (1,2), min_df=2) hiperparametre aramasiyla bulunmadi; yaygin degerlerdir.
+# 5000: 1075 ilanlik kucuk veri icin yeterli; daha fazlasi gurultu ekler.
+# (1,2): tek kelime + ikili ifade ('from home', 'part time').
+# min_df=2: sadece 1 ilanda gecen (yazim hatasi gibi) kelimeler atilir.
 TFIDF_PARAMS = dict(
     max_features=5000,      # En sik gecen 5000 kelime/kelime cifti
     ngram_range=(1, 2),     # Tekli ve ikili kelime gruplari (unigram + bigram)
@@ -41,6 +55,9 @@ TFIDF_PARAMS = dict(
 
 def split_data(df):
     """Dengeli veriyi %80 egitim, %20 test olarak boler (stratify: sinif orani korunur)."""
+    # test_size=0.2: %80 egitim / %20 test; en yaygin oran (1344 ilan -> 1075 / 269).
+    # stratify: egitim ve testte sahte/gercek orani ayni kalir (testte 134 sahte, 135 gercek).
+    # random_state=42: sabit tohum; her calistirmada ayni rastgele secim/sonuc cikar (tekrarlanabilirlik). 42'nin ozel bir anlami yok, yazilimda yaygin bir gelenek; ayarlanarak secilmedi.
     return train_test_split(
         df, test_size=0.2, random_state=42, stratify=df['fraudulent']
     )
@@ -49,6 +66,7 @@ def split_data(df):
 def to_matrix(df, tfidf):
     """Ilanlari TF-IDF + yapisal ozelliklerden olusan tek matrise cevirir."""
     x_tfidf = tfidf.transform(df['text'].fillna(''))
+    # fillna(0): bos deger olursa 'yok' (0) sayilir. csr_matrix: cogu sifir olan matrisleri az yer kaplayan bicimde saklar.
     x_struct = csr_matrix(df[STRUCT_COLS].fillna(0).values)
     # hstack: sutunlari yan yana koyar -> (n_ilan, 5003) boyutlu matris
     return hstack([x_tfidf, x_struct]).tocsr()
