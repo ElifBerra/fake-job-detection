@@ -2,7 +2,7 @@
  "clusters": [
   {
    "id": 0,
-   "name": "İşe alım ve bonus",
+   "name": "\u0130\u015fe al\u0131m ve bonus",
    "size": 93,
    "share": 13.8,
    "terms": [
@@ -63,7 +63,7 @@
   },
   {
    "id": 1,
-   "name": "Petrol ve gaz sektörü",
+   "name": "Petrol ve gaz sekt\u00f6r\u00fc",
    "size": 49,
    "share": 7.3,
    "terms": [
@@ -124,7 +124,7 @@
   },
   {
    "id": 2,
-   "name": "Evden, yarı zamanlı iş",
+   "name": "Evden, yar\u0131 zamanl\u0131 i\u015f",
    "size": 51,
    "share": 7.6,
    "terms": [
@@ -185,7 +185,7 @@
   },
   {
    "id": 3,
-   "name": "Genel ve karışık",
+   "name": "Genel ve kar\u0131\u015f\u0131k",
    "size": 479,
    "share": 71.3,
    "terms": [

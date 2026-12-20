@@ -15,57 +15,66 @@ OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
 
 def interpret(cluster, real):
     """Kumenin sayilarina bakarak kisa yorum uretir (sayilar dosyadan gelir)."""
+    # Kisaltmalar: yapisal oranlar, ilan sayisi, medyan uzunluk, farkli baslik sayisi, kume adi
     rates, size = cluster["rates"], cluster["size"]
     length, unique = cluster["median_length"], cluster["unique_titles"]
     name = cluster["name"]
 
-    if name == "Evden, yarı zamanlı iş":
+    # Kume adina gore ilgili yorum metni dondurulur
+    if name == "Evden, yar\u0131 zamanl\u0131 i\u015f":
         return (
-            f"En belirgin dolandırıcılık profili. Metinler çok kısa (medyan {length:,} karakter, gerçek "
-            f"ilanlarda {real['median_length']:,}), şirket logosu yalnızca %{rates['logo']:.0f}, başvuru sorusu "
-            f"%{rates['questions']:.0f}. Dil: nakit kazanç, evden çalışma, deneyim gerekmez."
+            f"En belirgin doland\u0131r\u0131c\u0131l\u0131k profili. Metinler \u00e7ok k\u0131sa (medyan {length:,} karakter, ger\u00e7ek "
+            f"ilanlarda {real['median_length']:,}), \u015firket logosu yaln\u0131zca %{rates['logo']:.0f}, ba\u015fvuru sorusu "
+            f"%{rates['questions']:.0f}. Dil: nakit kazan\u00e7, evden \u00e7al\u0131\u015fma, deneyim gerekmez."
         )
-    if name == "Petrol ve gaz sektörü":
+    if name == "Petrol ve gaz sekt\u00f6r\u00fc":
         return (
-            f"Tek sektöre ait mühendislik ilanları ({unique} farklı başlık). Metinler uzun (medyan {length:,} karakter), "
-            f"başvuru sorusu %{rates['questions']:.0f}. Aynı ifadelerin tekrarı, büyük olasılıkla tek bir "
-            "şablonun kopyalandığını gösteriyor."
+            f"Tek sekt\u00f6re ait m\u00fchendislik ilanlar\u0131 ({unique} farkl\u0131 ba\u015fl\u0131k). Metinler uzun (medyan {length:,} karakter), "
+            f"ba\u015fvuru sorusu %{rates['questions']:.0f}. Ayn\u0131 ifadelerin tekrar\u0131, b\u00fcy\u00fck olas\u0131l\u0131kla tek bir "
+            "\u015fablonun kopyaland\u0131\u011f\u0131n\u0131 g\u00f6steriyor."
         )
-    if name == "İşe alım ve bonus":
+    if name == "\u0130\u015fe al\u0131m ve bonus":
         return (
-            f"Yapısal olarak gerçek ilana benziyor: logo %{rates['logo']:.0f}, başvuru sorusu %{rates['questions']:.0f}, "
-            f"uzaktan çalışma %{rates['telecommuting']:.0f}. Metinler en uzun küme (medyan {length:,} karakter). "
-            "Sahte olduğu yapısal özelliklerden anlaşılmıyor; bu tür ilanların yakalanması daha zor olabilir."
+            f"Yap\u0131sal olarak ger\u00e7ek ilana benziyor: logo %{rates['logo']:.0f}, ba\u015fvuru sorusu %{rates['questions']:.0f}, "
+            f"uzaktan \u00e7al\u0131\u015fma %{rates['telecommuting']:.0f}. Metinler en uzun k\u00fcme (medyan {length:,} karakter). "
+            "Sahte oldu\u011fu yap\u0131sal \u00f6zelliklerden anla\u015f\u0131lm\u0131yor; bu t\u00fcr ilanlar\u0131n yakalanmas\u0131 daha zor olabilir."
         )
+    # Diger durum: genel ve karisik kume
     return (
-        f"Belirgin bir tema yok. {size} ilanla sahtelerin çoğunluğunu oluşturuyor ({unique} farklı başlık). "
-        "Öne çıkan kelimeler 'and, to, the' gibi yaygın kelimeler (stop word çıkarılmadı)."
+        f"Belirgin bir tema yok. {size} ilanla sahtelerin \u00e7o\u011funlu\u011funu olu\u015fturuyor ({unique} farkl\u0131 ba\u015fl\u0131k). "
+        "\u00d6ne \u00e7\u0131kan kelimeler 'and, to, the' gibi yayg\u0131n kelimeler (stop word \u00e7\u0131kar\u0131lmad\u0131)."
     )
 
 
 def show_clusters():
+    """Kumeleme sekmesinin tamamini cizer: ozet tablo, kume ayrintisi, grafikler."""
+    # Ozet dosyasi yoksa kullaniciyi uyar
     path = OUT_DIR / "cluster_summary.json"
     if not path.exists():
-        st.warning("Küme özeti yok. Önce `python src/_06_clustering.py` çalıştırın.")
+        st.warning("K\u00fcme \u00f6zeti yok. \u00d6nce `python src/_06_clustering.py` \u00e7al\u0131\u015ft\u0131r\u0131n.")
         return
 
+    # clusters: kume listesi, real: gercek ilan ozeti, all_fake: tum sahte ilanlarin ozeti
     data = json.loads(path.read_text(encoding="utf-8"))
     clusters, real, all_fake = data["clusters"], data["real"], data["all_fake"]
 
+    # Sayfanin ust aciklamasi
     st.markdown(
-        f"K-Means, **yalnızca {all_fake['size']} sahte ilan** üzerinde çalıştırıldı ve **{len(clusters)} küme** buldu. "
-        "Amaç sınıflandırma değil, sahte ilanlarda ortak bir kalıp olup olmadığını keşfetmektir."
+        f"K-Means, **yaln\u0131zca {all_fake['size']} sahte ilan** \u00fczerinde \u00e7al\u0131\u015ft\u0131r\u0131ld\u0131 ve **{len(clusters)} k\u00fcme** buldu. "
+        "Ama\u00e7 s\u0131n\u0131fland\u0131rma de\u011fil, sahte ilanlarda ortak bir kal\u0131p olup olmad\u0131\u011f\u0131n\u0131 ke\u015ffetmektir."
     )
 
     # --- Tek tablo: tum kumeler + karsilastirma satirlari ---
+    # pct: 82.5 -> "%82" gibi yuzde yazisi
     pct = lambda value: f"%{value:.0f}"
+    # Her kume icin bir tablo satiri
     rows = [
         {
-            "Küme": f"Küme {c['id']}",
+            "K\u00fcme": f"K\u00fcme {c['id']}",
             "Ad": c["name"],
-            "İlan": str(c["size"]),
+            "\u0130lan": str(c["size"]),
             "Oran": f"%{c['share']:.1f}",
-            "Öne çıkan ifadeler": ", ".join(c["terms"][:5]),
+            "\u00d6ne \u00e7\u0131kan ifadeler": ", ".join(c["terms"][:5]),
             "Logo var": pct(c["rates"]["logo"]),
             "Soru var": pct(c["rates"]["questions"]),
             "Uzaktan": pct(c["rates"]["telecommuting"]),
@@ -73,49 +82,54 @@ def show_clusters():
         }
         for c in clusters
     ]
-    for label, group, size in [("Tüm sahte ilanlar", all_fake, all_fake["size"]), ("Gerçek ilanlar (karşılaştırma)", real, None)]:
+    # Karsilastirma icin iki ek satir: tum sahteler ve gercek ilanlar
+    for label, group, size in [("T\u00fcm sahte ilanlar", all_fake, all_fake["size"]), ("Ger\u00e7ek ilanlar (kar\u015f\u0131la\u015ft\u0131rma)", real, None)]:
         rows.append({
-            "Küme": "-", "Ad": label, "İlan": str(size) if size else "-", "Oran": "-", "Öne çıkan ifadeler": "-",
+            "K\u00fcme": "-", "Ad": label, "\u0130lan": str(size) if size else "-", "Oran": "-", "\u00d6ne \u00e7\u0131kan ifadeler": "-",
             "Logo var": pct(group["rates"]["logo"]), "Soru var": pct(group["rates"]["questions"]),
             "Uzaktan": pct(group["rates"]["telecommuting"]), "Medyan uzunluk": f"{group['median_length']:,}",
         })
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
-    st.caption("Logo, soru ve uzaktan sütunları ilanların yüzde kaçında o özellik olduğunu gösterir. Uzunluk karakter sayısıdır.")
+    st.caption("Logo, soru ve uzaktan s\u00fctunlar\u0131 ilanlar\u0131n y\u00fczde ka\u00e7\u0131nda o \u00f6zellik oldu\u011funu g\u00f6sterir. Uzunluk karakter say\u0131s\u0131d\u0131r.")
 
     # --- Secilen kumenin ayrintisi ---
-    st.markdown("**Bir kümeyi ayrıntılı incele**")
+    st.markdown("**Bir k\u00fcmeyi ayr\u0131nt\u0131l\u0131 incele**")
+    # Kume secimi: secilen kumenin sozlugu choice icinde tutulur
     choice = st.radio(
-        "Küme", clusters, format_func=lambda c: f"Küme {c['id']} · {c['name']}",
+        "K\u00fcme", clusters, format_func=lambda c: f"K\u00fcme {c['id']} \u00b7 {c['name']}",
         horizontal=True, label_visibility="collapsed", key="cluster_choice",
     )
 
     with st.container(border=True):
-        st.markdown(f"#### Küme {choice['id']} · {choice['name']}")
+        st.markdown(f"#### K\u00fcme {choice['id']} \u00b7 {choice['name']}")
         st.markdown(interpret(choice, real))
 
+        # Dort ozet kutusu yan yana
         col1, col2, col3, col4 = st.columns(4)
-        col1.metric("İlan sayısı", f"{choice['size']} (%{choice['share']:.0f})", border=True)
+        col1.metric("\u0130lan say\u0131s\u0131", f"{choice['size']} (%{choice['share']:.0f})", border=True)
         col2.metric("Logo var", pct(choice["rates"]["logo"]), border=True)
-        col3.metric("Başvuru sorusu var", pct(choice["rates"]["questions"]), border=True)
-        col4.metric("Uzaktan çalışma", pct(choice["rates"]["telecommuting"]), border=True)
+        col3.metric("Ba\u015fvuru sorusu var", pct(choice["rates"]["questions"]), border=True)
+        col4.metric("Uzaktan \u00e7al\u0131\u015fma", pct(choice["rates"]["telecommuting"]), border=True)
 
-        st.markdown("**Öne çıkan ifadeler:** " + ", ".join(f"*{t}*" for t in choice["terms"]))
+        st.markdown("**\u00d6ne \u00e7\u0131kan ifadeler:** " + ", ".join(f"*{t}*" for t in choice["terms"]))
         st.markdown(
-            "**En sık başlıklar:** "
+            "**En s\u0131k ba\u015fl\u0131klar:** "
             + ", ".join(f"{title} ({count})" for title, count in choice["top_titles"])
         )
 
-        st.markdown("**Kümeyi en iyi temsil eden ilanlar** (küme merkezine en yakın 3 ilan)")
+        # Kume merkezine en yakin 3 ilan, her biri acilir kutuda
+        st.markdown("**K\u00fcmeyi en iyi temsil eden ilanlar** (k\u00fcme merkezine en yak\u0131n 3 ilan)")
         for example in choice["examples"]:
             with st.expander(example["title"]):
                 st.text(example["snippet"] + "...")
 
-    # --- Gorseller ---
-    with st.expander("Grafikler: kümelerin 2 boyutlu görünümü ve kelimeleri"):
+    # --- Gorseller (07 ve 08 numarali adimlarda uretilen resimler) ---
+    with st.expander("Grafikler: k\u00fcmelerin 2 boyutlu g\u00f6r\u00fcn\u00fcm\u00fc ve kelimeleri"):
         st.image(str(OUT_DIR / "figures" / "07_clustering.png"))
         st.image(str(OUT_DIR / "figures" / "08_cluster_terms.png"))
 
+    # Sinirliliklar notu
     st.caption(
-        "Sınırlılıklar: küme sayısı (4) bir ölçütle seçilmedi. Yaygın kelimeler (stop words) çıkarılmadığı için "
-        "Küme 0 ve 3'te 'the, and, to' görünüyor. Küme adları ifadelere bakılarak elle verildi."
+        "S\u0131n\u0131rl\u0131l\u0131klar: k\u00fcme say\u0131s\u0131 (4) bir \u00f6l\u00e7\u00fctle se\u00e7ilmedi. Yayg\u0131n kelimeler (stop words) \u00e7\u0131kar\u0131lmad\u0131\u011f\u0131 i\u00e7in "
+        "K\u00fcme 0 ve 3'te 'the, and, to' g\u00f6r\u00fcn\u00fcyor. K\u00fcme adlar\u0131 ifadelere bak\u0131larak elle verildi."
     )

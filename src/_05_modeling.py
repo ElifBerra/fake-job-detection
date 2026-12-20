@@ -11,7 +11,7 @@ Uc farkli siniflandirma algoritmasi egitilir ve karsilastirilir:
    - Genellikle en iyi performansi verir
 
 3. Naive Bayes:
-   - Kelime olasiliklarına dayali istatistiksel model
+   - Kelime olasiliklarina dayali istatistiksel model
    - Metin siniflandirmada klasik bir yontemdir
 
 Metrikler:
@@ -62,7 +62,7 @@ def evaluate(name, model, X_test, y_test):
     predict_proba: her sinif icin olasilik dondurur - ROC-AUC icin gerekli.
     """
     y_pred = model.predict(X_test)
-    y_prob = model.predict_proba(X_test)[:, 1]  # Sahte (1) olasılıkları
+    y_prob = model.predict_proba(X_test)[:, 1]  # Sahte (1) olasiliklari
     return {
         'Model'    : name,
         'Accuracy' : round(accuracy_score(y_test, y_pred), 4),
@@ -83,7 +83,8 @@ def plot_confusion(model, name, X_test, y_test):
     """
     y_pred = model.predict(X_test)
     cm = confusion_matrix(y_test, y_pred)
-    fig, ax = plt.subplots(figsize=(5, 4))
+    _, ax = plt.subplots(figsize=(5, 4))
+    # Heatmap: her kutuya ilan sayisini yazar, koyu renk = cok ilan
     sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
                 xticklabels=['Gercek', 'Sahte'],
                 yticklabels=['Gercek', 'Sahte'], ax=ax)
@@ -106,7 +107,8 @@ def plot_comparison(results_df):
     width = 0.25  # Her modelin cubuk genisligi
     colors = ['#4C72B0', '#55A868', '#DD8452']
 
-    fig, ax = plt.subplots(figsize=(10, 5))
+    _, ax = plt.subplots(figsize=(10, 5))
+    # Her model icin bir renk, her metrik icin bir cubuk grubu
     for i, (_, row) in enumerate(results_df.iterrows()):
         vals = [row[m] for m in metrics]
         ax.bar(x + i * width, vals, width, label=row['Model'], color=colors[i], edgecolor='white')
@@ -131,8 +133,7 @@ def plot_top_features(model, tfidf, top_n=20):
     Pozitif katsayi -> sahte ilani isaretler
     Negatif katsayi -> gercek ilani isaretler
     """
-    if not hasattr(model, 'coef_'):
-        return  # Sadece lineer modellerde katsayi var
+    # Kelime adlari: TF-IDF sutunlarinin sirasiyla ayni
     feature_names = tfidf.get_feature_names_out()
     n_tfidf = len(feature_names)
     # Yalnizca TF-IDF katsayilarini al (yapisal ozellikler haric)
@@ -140,7 +141,8 @@ def plot_top_features(model, tfidf, top_n=20):
     top_fake = np.argsort(coef)[-top_n:][::-1]  # En buyuk katsayilar -> sahte
     top_real = np.argsort(coef)[:top_n]          # En kucuk katsayilar -> gercek
 
-    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+    # Sol grafik: sahteyi isaretleyen kelimeler, sag grafik: gercegi isaretleyen kelimeler
+    _, axes = plt.subplots(1, 2, figsize=(14, 6))
     for ax, indices, title, color in [
         (axes[0], top_fake, f'Sahte ilanlari isaretleyen {top_n} kelime', '#DD8452'),
         (axes[1], top_real, f'Gercek ilanlari isaretleyen {top_n} kelime', '#4C72B0'),
@@ -211,8 +213,8 @@ def run_modeling():
     # F1 skoruna gore en iyi modeli belirle
     best = results_df.loc[results_df['F1'].idxmax(), 'Model']
     print(f"\nEn iyi model (F1'e gore): {best}")
-    return results_df
 
 
+# Dosya dogrudan calistirilirsa model egitimini calistir
 if __name__ == "__main__":
     run_modeling()

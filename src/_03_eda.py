@@ -8,10 +8,8 @@ Verinin yapisini gorsel olarak anlamak icin grafikler uretir:
 """
 
 import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib
-import seaborn as sns
 import os
 
 # 'Agg' backend: ekran yokken (sunucu ortaminda) grafik kaydetmek icin
@@ -34,7 +32,7 @@ def plot_class_distribution(df):
     labels = ['Gercek (0)', 'Sahte (1)']
     colors = ['#4C72B0', '#DD8452']
 
-    fig, ax = plt.subplots(figsize=(6, 4))
+    _, ax = plt.subplots(figsize=(6, 4))
     bars = ax.bar(labels, counts.values, color=colors, edgecolor='white', linewidth=1.5)
     # Her cubugun ustune degeri yaz
     for bar, val in zip(bars, counts.values):
@@ -62,7 +60,7 @@ def plot_missing_heatmap(df):
         return
 
     missing_pct = df[cols_with_missing].isnull().mean() * 100
-    fig, ax = plt.subplots(figsize=(8, 4))
+    _, ax = plt.subplots(figsize=(8, 4))
     missing_pct.sort_values(ascending=False).plot(kind='bar', ax=ax, color='#C44E52', edgecolor='white')
     ax.set_title('Eksik Deger Oranlari (%)', fontsize=13, pad=12)
     ax.set_ylabel('Eksik %')
@@ -83,7 +81,7 @@ def plot_text_length(df):
     df = df.copy()
     df['text_len'] = df['text'].str.len()  # Karakter sayisi
 
-    fig, ax = plt.subplots(figsize=(8, 4))
+    _, ax = plt.subplots(figsize=(8, 4))
     for label, color, name in [(0, '#4C72B0', 'Gercek'), (1, '#DD8452', 'Sahte')]:
         subset = df[df['fraudulent'] == label]['text_len']
         # density=True: farkli buyuklukteki gruplari karsilastirmak icin normalize et
@@ -107,7 +105,7 @@ def plot_structural_features(df):
     Ornek: Sahte ilanlarda sirket logosu daha az, uzaktan calisma daha fazla gorulur.
     Bu ozellikler modele ek sinyal saglar.
     """
-    fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+    _, axes = plt.subplots(1, 3, figsize=(12, 4))
     titles = ['Uzaktan Calisma', 'Sirket Logosu', 'Sorular Iceriyor']
 
     for ax, col, title in zip(axes, STRUCT_COLS, titles):

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Adim 4: Ozellik Muhendisligi (Feature Engineering)
 Makine ogrenmesi modelleri sayisal verilerle calisir.
 Bu adimda metin ve yapisal verileri sayisal ozelliklere donusturuyoruz:
@@ -19,7 +19,6 @@ Test ilanlari kelime dagarcigini ve IDF agirliklarini etkilemez.
 """
 
 import pandas as pd
-import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
 from scipy.sparse import hstack, csr_matrix  # Seyrek matris islemleri
@@ -55,10 +54,10 @@ def to_matrix(df, tfidf):
     return hstack([x_tfidf, x_struct]).tocsr()
 
 
-def build_features(save=True):
+def build_features():
     """
-    Dengeli veri setinden ozellik matrisi olusturur ve
-    egitim/test setlerine boler.
+    Dengeli veri setinden ozellik matrisi olusturur,
+    egitim/test setlerine boler ve outputs/models/ klasorune kaydeder.
     """
     # Undersampling sonrasi dengeli veriyi yukle
     df = pd.read_csv("data/balanced.csv")
@@ -79,17 +78,15 @@ def build_features(save=True):
     y_train, y_test = train_df['fraudulent'], test_df['fraudulent']
     print(f"Ozellik matrisi: {X_train.shape} (egitim), {X_test.shape} (test)")
 
-    if save:
-        # TF-IDF modelini ve veri setlerini kaydet - sonraki adimlarda kullanilacak
-        joblib.dump(tfidf,   "outputs/models/tfidf.pkl")
-        joblib.dump(X_train, "outputs/models/X_train.pkl")
-        joblib.dump(X_test,  "outputs/models/X_test.pkl")
-        joblib.dump(y_train, "outputs/models/y_train.pkl")
-        joblib.dump(y_test,  "outputs/models/y_test.pkl")
-        print("\nKaydedildi: outputs/models/")
-
-    return X_train, X_test, y_train, y_test, tfidf
+    # TF-IDF modelini ve veri setlerini kaydet - sonraki adimlarda kullanilacak
+    joblib.dump(tfidf,   "outputs/models/tfidf.pkl")
+    joblib.dump(X_train, "outputs/models/X_train.pkl")
+    joblib.dump(X_test,  "outputs/models/X_test.pkl")
+    joblib.dump(y_train, "outputs/models/y_train.pkl")
+    joblib.dump(y_test,  "outputs/models/y_test.pkl")
+    print("\nKaydedildi: outputs/models/")
 
 
+# Dosya dogrudan calistirilirsa ozellik uretimini calistir
 if __name__ == "__main__":
     build_features()

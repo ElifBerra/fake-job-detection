@@ -222,13 +222,13 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Proje - büyük dosyalar
+# Proje - buyuk dosyalar
 data/
 outputs/models/
 *.pkl
 *.csv
 
-# Görselleri takip et
+# Gorselleri takip et
 !outputs/figures/
 !outputs/figures/*.png
 

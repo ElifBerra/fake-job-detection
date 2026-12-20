@@ -1,12 +1,12 @@
 [
  {
-  "label": "Sahte örnek",
+  "label": "Sahte \u00f6rnek",
   "true_class": 1,
   "rf_prob": 1.0,
   "title": "Data Entry Typist",
   "location": "US, AL, Birmingham",
   "company_profile": "",
-  "description": "We are seeking individuals to be connected with companies who are hiring employees directly to work from their homes. You will find both full-time and part-time opportunities in a variety of career fields including but not limited to: data entry, customer support, billing, typing, and administrative.These positions guarantee wages ranging from $12 per hour up to six figure salary. This includes bonuses, benefits, and flexibility over your work schedule.Legitimate work from home jobs are going to require that you have skills relevant to the position you’re applying for. Training is provided based on the position.",
+  "description": "We are seeking individuals to be connected with companies who are hiring employees directly to work from their homes. You will find both full-time and part-time opportunities in a variety of career fields including but not limited to: data entry, customer support, billing, typing, and administrative.These positions guarantee wages ranging from $12 per hour up to six figure salary. This includes bonuses, benefits, and flexibility over your work schedule.Legitimate work from home jobs are going to require that you have skills relevant to the position you\u2019re applying for. Training is provided based on the position.",
   "requirements": "Home Office SuppliesComputer with internet accessQuiet work area away from distractionsMust be able to work independently and get the job done with little guidance.",
   "benefits": "",
   "has_logo": 0,
@@ -14,7 +14,7 @@
   "telecommuting": 1
  },
  {
-  "label": "Gerçek örnek",
+  "label": "Ger\u00e7ek \u00f6rnek",
   "true_class": 0,
   "rf_prob": 0.0,
   "title": "DH2 1AN Business Admin Apprenticeship Under NAS 16-18 Year Olds Only",
@@ -28,7 +28,7 @@
   "telecommuting": 0
  },
  {
-  "label": "Sınırda örnek",
+  "label": "S\u0131n\u0131rda \u00f6rnek",
   "true_class": 0,
   "rf_prob": 0.5,
   "title": "eCommerce Business Development Managers",

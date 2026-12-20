@@ -24,9 +24,9 @@ MODEL_FILES = {
 
 # Yapisal ozelliklerin egitimdeki sirasi ve arayuzdeki adlari
 STRUCT_FIELDS = [
-    ("telecommuting", "Uzaktan çalışma"),
-    ("has_logo", "Şirket logosu"),
-    ("has_questions", "Başvuru soruları"),
+    ("telecommuting", "Uzaktan \u00e7al\u0131\u015fma"),
+    ("has_logo", "\u015eirket logosu"),
+    ("has_questions", "Ba\u015fvuru sorular\u0131"),
 ]
 
 

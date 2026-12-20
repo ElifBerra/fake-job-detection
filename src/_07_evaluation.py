@@ -1,12 +1,13 @@
 """
-Adim 7: Iki senaryoda model degerlendirmesi + guvenilirlik kontrolleri
+Adim 7: Uc senaryoda model degerlendirmesi + guvenilirlik kontrolleri
 Egitilmis modeller degistirilmez, sadece test edilir:
 
 1) Dengeli test   : 05 numarali adimdaki test seti (yari sahte, yari gercek)
 2) Gercekci test  : ayni sahte ilanlar + gercek hayattaki orana gore
                     cok sayida gercek ilan (sahte orani yaklasik %4)
+3) Benzersiz test : gercekci testten, egitimdeki bir ilana cok benzeyenler cikarilir
 
-Iki senaryoda da egitimde kullanilan ilanlar teste alinmaz.
+Uc senaryoda da egitimde kullanilan ilanlar teste alinmaz.
 Uretilen dosyalar:
 - outputs/evaluation_results.csv : metrik tablosu
 - outputs/evaluation_info.json   : kontroller, esik analizi, hata ornekleri
@@ -26,12 +27,15 @@ from sklearn.metrics import (
 
 from src._04_feature_engineering import TFIDF_PARAMS, split_data, to_matrix
 
+# Egitilmis modellerin ve TF-IDF'in kayitli oldugu klasor
 MODELS = "outputs/models"
+# Model adi -> kayitli dosya adi
 MODEL_FILES = {
     "Random Forest": "random_forest.pkl",
     "Lojistik Regresyon": "lojistik_regresyon.pkl",
     "Naive Bayes": "naive_bayes.pkl",
 }
+# Denenecek karar esikleri: 0.1, 0.2, ... 0.9
 THRESHOLDS = [round(t, 2) for t in np.arange(0.1, 0.95, 0.1)]
 SIMILARITY_LIMIT = 0.90   # bu degerin ustu "neredeyse ayni ilan" sayilir
 
@@ -58,7 +62,7 @@ def build_test_sets():
 
     sizes = {"raw": len(pd.read_csv("data/fake_job_postings.csv", usecols=["job_id"])),
              "cleaned": len(full), "balanced": len(balanced)}
-    return train, {"Dengeli test": test, "Gerçek dağılım testi": realistic}, sizes
+    return train, {"Dengeli test": test, "Ger\u00e7ek da\u011f\u0131l\u0131m testi": realistic}, sizes
 
 
 def metrics_row(scenario, name, y, pred, prob):
@@ -68,12 +72,12 @@ def metrics_row(scenario, name, y, pred, prob):
     return {
         "Senaryo": scenario,
         "Model": name,
-        "Gerçek ilan": int((y == 0).sum()),
+        "Ger\u00e7ek ilan": int((y == 0).sum()),
         "Sahte ilan": int((y == 1).sum()),
         "Yakalanan sahte": int(tp),
-        "Kaçan sahte": int(fn),
-        "Yanlış alarm": int(fp),
-        "Doğru gerçek": int(tn),
+        "Ka\u00e7an sahte": int(fn),
+        "Yanl\u0131\u015f alarm": int(fp),
+        "Do\u011fru ger\u00e7ek": int(tn),
         "Accuracy": round(accuracy_score(y, pred), 3),
         "Precision": round(precision_score(y, pred), 3),
         "Recall": round(recall_score(y, pred), 3),
@@ -170,47 +174,57 @@ def demo_examples(data, prob):
     fake = data[data["fraudulent"] == 1].nlargest(1, "prob").iloc[0]
     real = data[data["fraudulent"] == 0].nsmallest(1, "prob").iloc[0]
     border = data.iloc[(data["prob"] - 0.5).abs().argsort()[:1]].iloc[0]
-    return [pick(fake, "Sahte örnek"), pick(real, "Gerçek örnek"), pick(border, "Sınırda örnek")]
+    return [pick(fake, "Sahte \u00f6rnek"), pick(real, "Ger\u00e7ek \u00f6rnek"), pick(border, "S\u0131n\u0131rda \u00f6rnek")]
 
 
 def run_evaluation():
+    """Uc test senaryosunu tum modellerle calistirir ve sonuc dosyalarini yazar."""
+    # Egitimde ogrenilmis TF-IDF ve test setleri hazirlanir
     tfidf = joblib.load(f"{MODELS}/tfidf.pkl")
     train, test_sets, sizes = build_test_sets()
-    realistic = test_sets["Gerçek dağılım testi"]
+    realistic = test_sets["Ger\u00e7ek da\u011f\u0131l\u0131m testi"]
+    # Her gercekci test ilaninin egitimdeki en benzer ilana benzerligi
     similarity = similarity_to_train(train, realistic, tfidf)
 
     # Ucuncu senaryo: egitimdekine cok benzeyen ilanlar testten cikarilir
     test_sets["Benzersiz ilan testi"] = realistic[similarity < SIMILARITY_LIMIT]
 
+    # rows: metrik tablosu satirlari, thresholds: modele gore esik analizi
     rows, thresholds = [], {}
+    # info: arayuzde gosterilecek kontroller, esik analizi ve hata ornekleri
     info = {"checks": leakage_checks(train, realistic, similarity, tfidf, sizes)}
 
     for scenario, data in test_sets.items():
+        # Test ilanlari egitimdekiyle ayni yontemle sayisal matrise cevrilir
         x = to_matrix(data, tfidf)
         y = data["fraudulent"].to_numpy()
 
         for name, file in MODEL_FILES.items():
             model = joblib.load(f"{MODELS}/{file}")
-            prob = model.predict_proba(x)[:, 1]
+            prob = model.predict_proba(x)[:, 1]   # sahte olma olasiligi
             rows.append(metrics_row(scenario, name, y, model.predict(x), prob))
 
-            if scenario == "Gerçek dağılım testi":
+            # Esik analizi, hata ornekleri ve hazir ornekler yalnizca gercek dagilim testinden uretilir
+            if scenario == "Ger\u00e7ek da\u011f\u0131l\u0131m testi":
                 thresholds[name] = threshold_table(y, prob)
                 if name == "Random Forest":
                     info["errors"] = error_examples(data, prob)
                     examples = demo_examples(data, prob)
 
     info["thresholds"] = thresholds
+    # Metrik tablosu CSV, diger sonuclar JSON olarak kaydedilir (arayuz bunlari okur)
     results = pd.DataFrame(rows)
     results.to_csv("outputs/evaluation_results.csv", index=False)
     for path, content in [("outputs/evaluation_info.json", info), ("outputs/demo_examples.json", examples)]:
         with open(path, "w", encoding="utf-8") as f:
-            json.dump(content, f, ensure_ascii=False, indent=1)
+            json.dump(content, f, indent=1)
 
-    print(results.drop(columns=["Gerçek ilan", "Sahte ilan"]).to_string(index=False))
-    print("\nKontroller:", json.dumps(info["checks"], ensure_ascii=False))
+    # Ozet cikti
+    print(results.drop(columns=["Ger\u00e7ek ilan", "Sahte ilan"]).to_string(index=False))
+    print("\nKontroller:", json.dumps(info["checks"]))
     print("Ornekler:", [(e["label"], e["rf_prob"], e["title"][:30]) for e in examples])
 
 
+# Dosya dogrudan calistirilirsa degerlendirmeyi calistir
 if __name__ == "__main__":
     run_evaluation()

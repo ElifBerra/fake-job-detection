@@ -4,18 +4,22 @@ Ham veriyi yukler, temel istatistikleri ve eksik degerleri raporlar.
 """
 
 import pandas as pd
-import numpy as np
 
 # CSV dosyasinin yolu - data/ klasorunde bulunuyor
 DATA_PATH = "data/fake_job_postings.csv"
 
+
 def load_data():
+    """Ham CSV dosyasini okuyup tablo (DataFrame) olarak dondurur."""
     # pandas ile CSV dosyasini okuyoruz
     # Veri seti: 17.880 is ilani, 18 sutun
     df = pd.read_csv(DATA_PATH)
     return df
 
+
 def report(df):
+    """Verinin boyutunu, sinif dagilimini, eksik degerlerini ve veri tiplerini yazdirir."""
+    # Baslik cizgisi
     print("=" * 60)
     print("VERI SETI GENEL BILGI")
     print("=" * 60)
@@ -50,6 +54,8 @@ def report(df):
     pd.set_option('display.width', 120)
     print(df.head(3).to_string())
 
+
+# Dosya dogrudan calistirilirsa: veriyi yukle ve raporu yazdir
 if __name__ == "__main__":
     df = load_data()
     report(df)

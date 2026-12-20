@@ -16,7 +16,6 @@ import pandas as pd
 import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
-import joblib
 import json
 import os
 import warnings
@@ -38,11 +37,11 @@ TOP_TERMS  = 10  # Her kumede gosterilecek kelime sayisi
 # Kume adlari: (aranan ifade, ad). Ad, kumenin one cikan ifadelerine bakilarak elle verildi.
 # Hicbir kural uymazsa kume "genel" sayilir. Sira degisse de adlar ifadeye gore bulunur.
 NAME_RULES = [
-    ("gas", "Petrol ve gaz sektörü"),
-    ("cash", "Evden, yarı zamanlı iş"),
-    ("bonus", "İşe alım ve bonus"),
+    ("gas", "Petrol ve gaz sekt\u00f6r\u00fc"),
+    ("cash", "Evden, yar\u0131 zamanl\u0131 i\u015f"),
+    ("bonus", "\u0130\u015fe al\u0131m ve bonus"),
 ]
-DEFAULT_NAME = "Genel ve karışık"
+DEFAULT_NAME = "Genel ve kar\u0131\u015f\u0131k"
 STRUCT = {"has_company_logo": "logo", "has_questions": "questions", "telecommuting": "telecommuting"}
 
 
@@ -114,7 +113,7 @@ def run_clustering():
     labels = km.fit_predict(X)  # Her ilanin kume etiketi
     fake_df['cluster'] = labels
 
-    print(f"\nKume dagilimi:")
+    print("\nKume dagilimi:")
     print(fake_df['cluster'].value_counts().sort_index())
 
     # --- Her Kumedeki En Onemli Kelimeler ---
@@ -132,7 +131,7 @@ def run_clustering():
     # --- Kume ozeti (arayuzdeki Kumeleme sekmesi bunu okur) ---
     summary = build_summary(fake_df, df[df['fraudulent'] == 0], X, km, cluster_terms)
     with open("outputs/cluster_summary.json", "w", encoding="utf-8") as f:
-        json.dump(summary, f, ensure_ascii=False, indent=1)
+        json.dump(summary, f, indent=1)
     print("Kaydedildi: outputs/cluster_summary.json")
 
     # --- 2D Gorselllestirme ---
@@ -140,8 +139,9 @@ def run_clustering():
     svd2d = TruncatedSVD(n_components=2, random_state=42)
     X_2d = svd2d.fit_transform(X)
 
+    # Her kume icin ayri renk; ilanlar nokta olarak cizilir
     colors = ['#4C72B0', '#DD8452', '#55A868', '#C44E52']
-    fig, ax = plt.subplots(figsize=(8, 6))
+    _, ax = plt.subplots(figsize=(8, 6))
     for i in range(N_CLUSTERS):
         mask = labels == i
         ax.scatter(X_2d[mask, 0], X_2d[mask, 1],
@@ -159,12 +159,13 @@ def run_clustering():
     print("\nKaydedildi: 07_clustering.png")
 
     # --- Kume Kelime Grafigi ---
-    fig, axes = plt.subplots(1, N_CLUSTERS, figsize=(14, 4))
+    # Her kume icin ayri bir grafik: cubuk uzunlugu = kelimenin kume merkezindeki agirligi
+    _, axes = plt.subplots(1, N_CLUSTERS, figsize=(14, 4))
+    names = list(feature_names)
     for i, ax in enumerate(axes):
         terms = cluster_terms[i]
-        scores = [km.cluster_centers_[i, list(feature_names).index(t)]
-                  if t in feature_names else 0 for t in terms]
-        ax.barh(terms[::-1], [abs(s) for s in scores[::-1]], color=colors[i], edgecolor='white')
+        scores = [km.cluster_centers_[i, names.index(t)] for t in terms]
+        ax.barh(terms[::-1], scores[::-1], color=colors[i], edgecolor='white')
         ax.set_title(f'Kume {i}', fontsize=11)
         ax.spines[['top', 'right']].set_visible(False)
     plt.suptitle('Kume Basina En Onemli Kelimeler (Sahte Ilanlar)', fontsize=13, y=1.02)
@@ -173,8 +174,7 @@ def run_clustering():
     plt.close()
     print("Kaydedildi: 08_cluster_terms.png")
 
-    return fake_df
 
-
+# Dosya dogrudan calistirilirsa kumelemeyi calistir
 if __name__ == "__main__":
     run_clustering()

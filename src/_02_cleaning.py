@@ -9,7 +9,6 @@ Adim 2: Veri Temizleme
 """
 
 import pandas as pd
-import numpy as np
 import re
 from bs4 import BeautifulSoup  # HTML temizleme kutuphanesi
 
@@ -20,13 +19,13 @@ TEXT_COLS = ['title', 'company_profile', 'description', 'requirements', 'benefit
 
 
 def remove_html(text):
-    """Verilen metinden HTML etiketlerini ve fazla boslukları temizler."""
+    """Verilen metinden HTML etiketlerini ve fazla bosluklari temizler."""
     if pd.isna(text):
         return ""  # Eksik deger varsa bos string dondur
     # BeautifulSoup: HTML'i parse edip sadece gorunen metni aliyoruz
     soup = BeautifulSoup(str(text), "lxml")
     clean = soup.get_text(separator=" ")
-    # Birden fazla boslugu tek bosluğa indirge
+    # Birden fazla boslugu tek bosluga indirge
     clean = re.sub(r'\s+', ' ', clean).strip()
     return clean
 
@@ -67,7 +66,7 @@ def remove_duplicates(df):
 
 def remove_outliers(df):
     """
-    Metin uzunlugu acisindan aykirı (outlier) ilanlari kaldirir.
+    Metin uzunlugu acisindan aykiri (outlier) ilanlari kaldirir.
     Alt %1 ve ust %99 disindaki ilanlar cok kisa ya da anlamsiz derecede uzun.
     """
     df['text_len'] = df['text'].str.len()
@@ -93,22 +92,23 @@ def undersample(df, random_state=42):
     real = df[df['fraudulent'] == 0].sample(n=n_fake, random_state=random_state)
     # Ikisini birlestir ve karistir
     balanced = pd.concat([fake, real]).sample(frac=1, random_state=random_state).reset_index(drop=True)
-    print(f"\nUndersampling sonrasi:")
+    print("\nUndersampling sonrasi:")
     print(f"  Sahte  ilan (1): {n_fake}")
     print(f"  Gercek ilan (0): {n_fake}")
     print(f"  Toplam         : {len(balanced)}")
     return balanced
 
 
-def clean_pipeline(save=True):
-    """Tum temizlik adimlarini sirayla uygular ve sonuclari kaydeder."""
+def clean_pipeline():
+    """Tum temizlik adimlarini sirayla uygular ve sonuclari data/ klasorune kaydeder."""
+    # Ham veriyi oku
     df = pd.read_csv(DATA_PATH)
     print(f"Ham veri: {len(df)} satir")
 
     df = clean_text(df)        # HTML temizle
     df = combine_text(df)      # Metinleri birlestir
     df = remove_duplicates(df) # Tekrarlari kaldir
-    df = remove_outliers(df)   # Aykirı degerleri cikar
+    df = remove_outliers(df)   # Aykiri degerleri cikar
 
     print(f"\nTemizlik sonrasi: {len(df)} satir")
     print(f"  Sahte  ilan (1): {df['fraudulent'].sum()}")
@@ -117,15 +117,13 @@ def clean_pipeline(save=True):
     # Undersampling ile dengeli veri olustur
     balanced = undersample(df)
 
-    if save:
-        # Tam temiz veri (kumeleme icin kullanilacak)
-        df.to_csv("data/cleaned_full.csv", index=False)
-        # Dengeli veri (model egitimi icin kullanilacak)
-        balanced.to_csv("data/balanced.csv", index=False)
-        print("\nKaydedildi: data/cleaned_full.csv ve data/balanced.csv")
-
-    return df, balanced
+    # Tam temiz veri (kumeleme ve test senaryolari icin kullanilacak)
+    df.to_csv("data/cleaned_full.csv", index=False)
+    # Dengeli veri (model egitimi icin kullanilacak)
+    balanced.to_csv("data/balanced.csv", index=False)
+    print("\nKaydedildi: data/cleaned_full.csv ve data/balanced.csv")
 
 
+# Dosya dogrudan calistirilirsa tum temizlik adimlarini calistir
 if __name__ == "__main__":
     clean_pipeline()
