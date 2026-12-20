@@ -17,7 +17,7 @@ Modeller yoksa once `src/` altindaki adimlar sirayla calistirilir.
 - **Sorgu Gecmisi**: gecmis sorgular sohbet gorunumunde (SQLite, `data/history.db`)
 - **Veri Seti**: veri setini filtrele, incele ve grafiklerini gor
 - **Model Performansi**: uc test senaryosu, esik analizi, hata ornekleri, sizinti kontrolleri (`python -m src._07_evaluation`)
-- **Sunum Rehberi**: olasi sorular ve kisa cevaplar
+- **Proje Ozeti**: yontem, tasarim kararlari ve her kararin kanitina baglanti
 
 ## Dosya yapisi
 

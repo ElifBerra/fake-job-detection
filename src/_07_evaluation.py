@@ -87,7 +87,8 @@ def threshold_table(y, prob):
     """Karar esigi degisince precision / recall / yanlis alarm nasil degisir."""
     rows = []
     for t in THRESHOLDS:
-        pred = (prob >= t).astype(int)
+        # ">" kullanilir: model tam 0.5 olasiligi "gercek" sayar, 0.5 satiri ana tabloyla ayni cikar
+        pred = (prob > t).astype(int)
         rows.append({
             "threshold": t,
             "precision": round(precision_score(y, pred, zero_division=0), 3),

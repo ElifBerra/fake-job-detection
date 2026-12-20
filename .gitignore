@@ -234,3 +234,6 @@ outputs/models/
 
 # Arayuzun okudugu degerlendirme sonuclari
 !outputs/evaluation_results.csv
+
+# Kisisel sunum notlari (GitHub'a gitmez)
+notlar/

@@ -25,8 +25,7 @@ warnings.filterwarnings('ignore')
 
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.decomposition import TruncatedSVD   # Boyut indirgeme
-from sklearn.preprocessing import Normalizer      # Normalize etme
+from sklearn.decomposition import TruncatedSVD   # Yalnizca 2D gorsel icin kullanilir
 
 FIGURES = "outputs/figures"
 os.makedirs(FIGURES, exist_ok=True)
@@ -50,14 +49,8 @@ def run_clustering():
     tfidf = TfidfVectorizer(max_features=3000, ngram_range=(1, 2), sublinear_tf=True, min_df=2)
     X = tfidf.fit_transform(fake_df['text'].fillna(''))
 
-    # --- Boyut Indirgeme ---
-    # TruncatedSVD: Seyrek matrisler icin PCA benzeri boyut indirgeme
-    # 50 bilесene indirip normalize ediyoruz - K-Means icin daha iyi sonuc verir
-    svd = TruncatedSVD(n_components=50, random_state=42)
-    X_reduced = svd.fit_transform(X)
-    X_norm = Normalizer().fit_transform(X_reduced)
-
     # --- K-Means Kumeleme ---
+    # K-Means dogrudan TF-IDF matrisi uzerinde calisir (boyut indirgeme yok)
     # n_init=10: Farkli baslangic noktalarindan 10 kez calistir, en iyisini sec
     km = KMeans(n_clusters=N_CLUSTERS, random_state=42, n_init=10)
     labels = km.fit_predict(X)  # Her ilanin kume etiketi
