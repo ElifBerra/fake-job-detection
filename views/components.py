@@ -2,12 +2,17 @@
 Birden fazla sayfada kullanilan ortak arayuz parcalari.
 """
 
+import pandas as pd
 import streamlit as st
+
+from src.model_service import explain
+from views.charts import horizontal_bar
 
 
 def reset_analysis():
     """Analiz sayfasini sifirlar: eski sonuc silinir, form bosaltilir."""
     st.session_state.pop("last_id", None)
+    st.session_state.pop("example_note", None)
     # Form anahtari degisince Streamlit formu bos olarak yeniden olusturur
     st.session_state["form_id"] = st.session_state.get("form_id", 0) + 1
 
@@ -31,6 +36,24 @@ def show_result(record):
     # Sahte olma ihtimali cubugu
     st.progress(fake_prob, text="Risk seviyesi")
     st.caption(f"Kullanılan model: {record['model_name']}")
+
+
+def show_explanation(record):
+    """Modelin karari hangi kelime ve ozelliklere dayanarak verdigini gosterir."""
+    with st.expander("Model bu kararı neden verdi?", expanded=True):
+        effects = explain(record)
+        if not effects:
+            st.caption("Tek bir kelime kararı belirgin biçimde değiştirmiyor.")
+            return
+        table = pd.DataFrame(effects, columns=["Özellik", "Etki (puan)"])
+        table["Etki (puan)"] = (table["Etki (puan)"] * 100).round(1)
+        # Pozitif cubuk: sahte yonune iter, negatif: gercek yonune iter
+        horizontal_bar(table.set_index("Özellik")["Etki (puan)"], signed=True)
+        st.caption(
+            "Her çubuk, o kelime ya da özellik ilandan çıkarıldığında sahte olasılığının "
+            "kaç puan değişeceğini gösterir. Pozitif: ilanı sahte yönüne iter, "
+            "negatif: gerçek yönüne iter. Yaklaşık bir açıklamadır."
+        )
 
 
 def show_signals(record):

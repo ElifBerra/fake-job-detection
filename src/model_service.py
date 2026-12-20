@@ -1,11 +1,12 @@
 """
-Model servisi: egitilmis modelleri yukler ve tahmin yapar.
+Model servisi: egitilmis modelleri yukler, tahmin yapar ve karari aciklar.
 Arayuz kodu ile makine ogrenmesi kodu birbirinden ayri tutulur.
 """
 
 from pathlib import Path
 
 import joblib
+import numpy as np
 import streamlit as st
 from scipy.sparse import csr_matrix, hstack
 
@@ -21,6 +22,13 @@ MODEL_FILES = {
     "Naive Bayes": "naive_bayes.pkl",
 }
 
+# Yapisal ozelliklerin egitimdeki sirasi ve arayuzdeki adlari
+STRUCT_FIELDS = [
+    ("telecommuting", "Uzaktan çalışma"),
+    ("has_logo", "Şirket logosu"),
+    ("has_questions", "Başvuru soruları"),
+]
+
 
 @st.cache_resource  # Modeller bir kez yuklenir, her tiklamada tekrar yuklenmez
 def load_models():
@@ -30,13 +38,8 @@ def load_models():
     return tfidf, models
 
 
-def predict(record):
-    """
-    Bir ilanin sahte olup olmadigini tahmin eder.
-    Donus: (tahmin, sahte_olasiligi)  tahmin: 0 = gercek, 1 = sahte
-    """
-    tfidf, models = load_models()
-
+def _features(record, tfidf):
+    """Ilan kaydini modelin bekledigi tek satirlik sayisal matrise cevirir."""
     # Metin, egitimdeki sutunlarla ve ayni sirayla birlestirilir
     columns = ["title", "company_profile", "description", "requirements", "benefits"]
     text = " ".join(remove_html(record[c]) for c in columns).strip()
@@ -44,11 +47,53 @@ def predict(record):
     # Metin -> TF-IDF sayisal vektoru
     x_text = tfidf.transform([text])
     # Yapisal ozellikler, egitimdeki sirayla
-    x_struct = csr_matrix([[record["telecommuting"], record["has_logo"], record["has_questions"]]])
+    x_struct = csr_matrix([[record[key] for key, _ in STRUCT_FIELDS]])
     # Iki parca yan yana birlestirilir
-    x = hstack([x_text, x_struct])
+    return hstack([x_text, x_struct]).tocsr()
 
+
+def predict(record):
+    """
+    Bir ilanin sahte olup olmadigini tahmin eder.
+    Donus: (tahmin, sahte_olasiligi)  tahmin: 0 = gercek, 1 = sahte
+    """
+    tfidf, models = load_models()
+    x = _features(record, tfidf)
     model = models[record["model_name"]]
     prediction = int(model.predict(x)[0])
     fake_prob = float(model.predict_proba(x)[0][1])
     return prediction, fake_prob
+
+
+def explain(record, top_n=8):
+    """
+    Karari aciklar: her kelime/ozellik tek tek "kapatilinca" sahte olasiligi
+    ne kadar degisir? (occlusion yontemi, her uc modelle de calisir)
+    Donus: [(ad, etki)]  etki > 0 : sahte yonune, etki < 0 : gercek yonune iter
+    """
+    tfidf, models = load_models()
+    model = models[record["model_name"]]
+    x = _features(record, tfidf).toarray()[0]
+    n_words = len(tfidf.get_feature_names_out())
+    base = model.predict_proba([x])[0][1]
+
+    # Ilanda gecen kelimeler (TF-IDF degeri sifirdan buyuk) + 3 yapisal ozellik
+    present = np.flatnonzero(x[:n_words])
+    candidates = list(present) + list(range(n_words, n_words + len(STRUCT_FIELDS)))
+
+    # Her aday icin bir kopya satir: kelime sifirlanir, yapisal ozellik tersine cevrilir
+    variants = np.tile(x, (len(candidates), 1))
+    for row, col in enumerate(candidates):
+        variants[row, col] = 1 - x[col] if col >= n_words else 0.0
+    # Tum kopyalar tek seferde tahmin edilir (hizli)
+    changed = model.predict_proba(variants)[:, 1]
+
+    names = tfidf.get_feature_names_out()
+    # Yapisal ozellik etiketine mevcut degeri eklenir: "Sirket logosu: yok"
+    labels = [
+        names[c] if c < n_words else f"{STRUCT_FIELDS[c - n_words][1]}: {'var' if x[c] else 'yok'}"
+        for c in candidates
+    ]
+    effects = base - changed          # kapatinca dusuyorsa o oge sahte yonunde itiyordu
+    order = np.argsort(-np.abs(effects))[:top_n]
+    return [(labels[i], float(effects[i])) for i in order if abs(effects[i]) > 1e-9]

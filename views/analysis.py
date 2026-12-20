@@ -3,11 +3,34 @@ Sayfa 1: Yeni Analiz
 Kullanici ilan bilgilerini girer, sonuc gosterilir ve gecmise kaydedilir.
 """
 
+import json
+from pathlib import Path
+
 import streamlit as st
 
 from src.history_db import add_query, list_queries
 from src.model_service import MODEL_FILES, predict
-from views.components import reset_analysis, show_result, show_signals
+from views.components import reset_analysis, show_explanation, show_result, show_signals
+
+EXAMPLES_PATH = Path(__file__).resolve().parent.parent / "outputs" / "demo_examples.json"
+
+# Form alanlarinin anahtarlari: sifirlaninca numara degisir, form bosalir
+fid = st.session_state.get("form_id", 0)
+TEXT_FIELDS = ["title", "location", "description", "company_profile", "requirements", "benefits"]
+TOGGLE_FIELDS = ["has_logo", "has_questions", "telecommuting"]
+
+
+def load_example(example):
+    """Hazir ornegi form alanlarina yazar (dugmenin on_click islevi)."""
+    for field in TEXT_FIELDS + TOGGLE_FIELDS:
+        st.session_state[f"{field}_{fid}"] = example[field] if field in TEXT_FIELDS else bool(example[field])
+    st.session_state.pop("last_id", None)
+    true_class = "sahte" if example["true_class"] else "gerçek"
+    st.session_state["example_note"] = (
+        f"**{example['label']}:** veri setinde bu ilan **{true_class}** olarak etiketli ve "
+        f"eğitimde kullanılmadı. Random Forest sahte olasılığı: %{example['rf_prob'] * 100:.0f}."
+    )
+
 
 st.title("İlan Analizi")
 st.caption(
@@ -15,25 +38,34 @@ st.caption(
     "metni İngilizce girmelisiniz."
 )
 
-# Form: butona basilana kadar sayfa yeniden calismaz
-with st.form(f"analysis_form_{st.session_state.get('form_id', 0)}"):
-    col1, col2 = st.columns(2)
-    title = col1.text_input("İş başlığı", placeholder="Software Engineer")
-    location = col2.text_input("Konum", placeholder="US, NY, New York")
+# Hazir ornekler: veri setinden, egitimde kullanilmamis gercek ilanlar
+if EXAMPLES_PATH.exists():
+    examples = json.loads(EXAMPLES_PATH.read_text(encoding="utf-8"))
+    st.caption("Hazır örnek ile doldur:")
+    with st.container(horizontal=True):
+        for example in examples:
+            st.button(example["label"], on_click=load_example, args=(example,), key=f"ex_{example['label']}_{fid}")
+    if "example_note" in st.session_state:
+        st.info(st.session_state["example_note"])
 
-    description = st.text_area("İlan açıklaması *", height=180)
+# Form: butona basilana kadar sayfa yeniden calismaz
+with st.form(f"analysis_form_{fid}"):
+    col1, col2 = st.columns(2)
+    title = col1.text_input("İş başlığı", placeholder="Software Engineer", key=f"title_{fid}")
+    location = col2.text_input("Konum", placeholder="US, NY, New York", key=f"location_{fid}")
+
+    description = st.text_area("İlan açıklaması *", height=180, key=f"description_{fid}")
 
     col3, col4 = st.columns(2)
-    company_profile = col3.text_area("Şirket profili", height=110)
-    requirements = col4.text_area("Gereksinimler", height=110)
-    benefits = st.text_area("Yan haklar", height=80)
+    company_profile = col3.text_area("Şirket profili", height=110, key=f"company_profile_{fid}")
+    requirements = col4.text_area("Gereksinimler", height=110, key=f"requirements_{fid}")
+    benefits = st.text_area("Yan haklar", height=80, key=f"benefits_{fid}")
 
-    # Yapisal ozellikler (evet / hayir)
-    # Yatay dizilim: ekran daralirsa yazilar kesilmeden alt satira gecer
+    # Yapisal ozellikler (evet / hayir); yatay dizilim dar ekranda alt satira gecer
     with st.container(horizontal=True):
-        has_logo = st.toggle("Şirket logosu var", value=True)
-        has_questions = st.toggle("Başvuru soruları var")
-        telecommuting = st.toggle("Uzaktan çalışma")
+        has_logo = st.toggle("Şirket logosu var", value=True, key=f"has_logo_{fid}")
+        has_questions = st.toggle("Başvuru soruları var", key=f"has_questions_{fid}")
+        telecommuting = st.toggle("Uzaktan çalışma", key=f"telecommuting_{fid}")
 
     model_name = st.selectbox("Sınıflandırma modeli", list(MODEL_FILES))
     submitted = st.form_submit_button("Analiz et", type="primary", width="stretch")
@@ -69,6 +101,7 @@ if last:
     st.subheader(f"Sonuç: {last['title']}")
     show_result(last)
     show_signals(last)
+    show_explanation(last)
     # Sonucu kapatip bos forma donmek icin
     if st.button("Yeni analiz yap", width="stretch"):
         reset_analysis()

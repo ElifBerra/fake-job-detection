@@ -9,7 +9,10 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from views.charts import grouped_bar, horizontal_bar
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+FIGURES = Path(__file__).resolve().parent.parent / "outputs" / "figures"
 
 # Verinin uc asamasi: (dosya adi, aciklama)
 STAGES = {
@@ -66,8 +69,8 @@ col3.metric("Sahte", f"{fake_count:,}", border=True)
 col4.metric("Sahte oranı", f"%{fake_count / len(df) * 100:.1f}", border=True)
 
 # Dort sekme: kayitlar, grafikler, asama karsilastirmasi, sutun aciklamalari
-tab_records, tab_charts, tab_compare, tab_columns = st.tabs(
-    ["Kayıtlar", "Grafikler", "Karşılaştırma", "Sütunlar"]
+tab_records, tab_charts, tab_compare, tab_clusters, tab_columns = st.tabs(
+    ["Kayıtlar", "Grafikler", "Karşılaştırma", "Kümeleme", "Sütunlar"]
 )
 
 with tab_compare:
@@ -81,17 +84,44 @@ with tab_compare:
             "Toplam": len(data),
             "Gerçek": len(data) - fake,
             "Sahte": fake,
-            "Sahte oranı (%)": round(fake / len(data) * 100, 1),
+            "Sahte oranı": f"%{fake / len(data) * 100:.1f}",
         })
     summary = pd.DataFrame(rows)
     st.dataframe(summary, hide_index=True, width="stretch")
 
     st.markdown("**Aşamalara göre ilan sayısı**")
-    st.bar_chart(summary.set_index("Aşama")[["Gerçek", "Sahte"]], stack=False, sort=False)
+    grouped_bar(summary.set_index("Aşama")[["Gerçek", "Sahte"]])
 
     st.caption(
         "Sahte ilan sayısı temizlikte de azalır, çünkü sahte ilanların bir kısmı "
         "birbirinin kopyasıdır."
+    )
+
+    # Temizlikte cikarilan ilan sayisi, tablodaki sayilardan hesaplanir
+    removed = summary.at[0, "Toplam"] - summary.at[1, "Toplam"]
+    st.markdown(
+        f"**Temizlik:** {removed:,} ilan çıkarıldı (tekrar eden ilanlar ve metin uzunluğu "
+        f"aşırı uçlarda olanlar). **Undersampling:** temiz verideki "
+        f"{summary.at[1, 'Gerçek']:,} gerçek ilandan {summary.at[2, 'Gerçek']:,} tanesi rastgele seçildi."
+    )
+
+with tab_clusters:
+    st.markdown(
+        "K-Means, **yalnızca sahte ilanlar** üzerinde çalıştırıldı (4 küme). Amaç sınıflandırma "
+        "değil, sahte ilanlarda ortak bir kalıp olup olmadığını keşfetmektir."
+    )
+    st.image(str(FIGURES / "07_clustering.png"))
+    st.image(str(FIGURES / "08_cluster_terms.png"))
+    st.markdown(
+        """
+- **Küme 2, klasik dolandırıcılık dili:** *part time, cash, home, free, from home, experience required*
+- **Küme 1, tek sektör:** *oil and gas, aker solutions*. Büyük olasılıkla tek bir şablonun tekrarı
+- **Küme 0:** *bonus, recruiting, candidates, your career*. İşe alım ve kariyer dili
+- **Küme 3:** *and, to, the, of*. Genel kelimeler baskın, belirgin bir kalıp yok
+
+Not: TF-IDF'te yaygın kelimeler (stop words) çıkarılmadığı için Küme 0 ve 3'te "the, and, to"
+görünüyor. Bu bir sınırlılıktır.
+"""
     )
 
 with tab_records:
@@ -145,18 +175,18 @@ with tab_records:
 
 with tab_charts:
     st.markdown("**Sınıf dağılımı**")
-    st.bar_chart(df["sinif"].value_counts(), horizontal=True)
+    horizontal_bar(df["sinif"].value_counts())
 
     # Eksik deger orani (%) - yalnizca eksigi olan sutunlar
     st.markdown("**Sütunlara göre eksik değer oranı (%)**")
     missing = (df.isna().mean() * 100).round(1)
-    st.bar_chart(missing[missing > 0].sort_values(ascending=False), horizontal=True)
+    horizontal_bar(missing[missing > 0])
 
     # Yapisal ozelliklerin sinifa gore orani
     st.markdown("**Yapısal özellikler: sınıfa göre oran (%)**")
     rates = df.groupby("sinif")[["has_company_logo", "has_questions", "telecommuting"]].mean() * 100
     rates.columns = ["Logo var", "Soru var", "Uzaktan"]
-    st.bar_chart(rates.T.round(1), stack=False)
+    grouped_bar(rates.T.round(1))
 
 with tab_columns:
     # Her sutunun ne anlama geldigi

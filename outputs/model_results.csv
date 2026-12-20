@@ -1,4 +1,4 @@
 Model,Accuracy,Precision,Recall,F1,ROC-AUC
-Lojistik Regresyon,0.8773,0.8582,0.903,0.88,0.9528
-Random Forest,0.9182,0.9058,0.9328,0.9191,0.9821
-Naive Bayes,0.8959,0.9417,0.8433,0.8898,0.9687
+Lojistik Regresyon,0.8773,0.8582,0.903,0.88,0.9522
+Random Forest,0.9257,0.913,0.9403,0.9265,0.9805
+Naive Bayes,0.8848,0.9402,0.8209,0.8765,0.966

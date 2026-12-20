@@ -7,7 +7,7 @@ kullanicinin gonderdigi ilan bir mesaj, modelin cevabi diger mesajdir.
 import streamlit as st
 
 from src.history_db import clear_queries, delete_query, list_queries
-from views.components import show_result, show_signals
+from views.components import show_explanation, show_result, show_signals
 
 st.title("Sorgu Geçmişi")
 
@@ -62,6 +62,9 @@ for q in selected or queries:
     with st.chat_message("assistant"):
         show_result(q)
         show_signals(q)
+        # Aciklama yalnizca tek sorgu acikken hesaplanir (tum gecmiste yavaslatir)
+        if selected:
+            show_explanation(q)
         if st.button("Bu sorguyu sil", key=f"delete_{q['id']}"):
             delete_query(q["id"])
             st.session_state.pop("selected_id", None)

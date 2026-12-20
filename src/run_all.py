@@ -37,7 +37,7 @@ step("ADIM 6: K-Means Kümeleme")
 from src._06_clustering import run_clustering
 run_clustering()
 
-step("ADIM 7: Iki Senaryoda Degerlendirme")
+step("ADIM 7: Test Senaryolari ve Guvenilirlik Kontrolleri")
 from src._07_evaluation import run_evaluation
 run_evaluation()
 

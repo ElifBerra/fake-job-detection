@@ -1,7 +1,10 @@
-Senaryo,Model,Gerçek ilan,Sahte ilan,Yakalanan sahte,Kaçan sahte,Yanlış alarm,Accuracy,Precision,Recall,F1,ROC-AUC
-Dengeli test,Random Forest,135,134,125,9,13,0.918,0.906,0.933,0.919,0.982
-Dengeli test,Lojistik Regresyon,135,134,121,13,20,0.877,0.858,0.903,0.88,0.953
-Dengeli test,Naive Bayes,135,134,113,21,7,0.896,0.942,0.843,0.89,0.969
-Gerçek dağılım testi,Random Forest,2969,134,125,9,270,0.91,0.316,0.933,0.473,0.98
-Gerçek dağılım testi,Lojistik Regresyon,2969,134,121,13,451,0.85,0.212,0.903,0.343,0.95
-Gerçek dağılım testi,Naive Bayes,2969,134,113,21,224,0.921,0.335,0.843,0.48,0.96
+Senaryo,Model,Gerçek ilan,Sahte ilan,Yakalanan sahte,Kaçan sahte,Yanlış alarm,Doğru gerçek,Accuracy,Precision,Recall,F1,ROC-AUC,PR-AUC
+Dengeli test,Random Forest,135,134,126,8,12,123,0.926,0.913,0.94,0.926,0.981,0.979
+Dengeli test,Lojistik Regresyon,135,134,121,13,20,115,0.877,0.858,0.903,0.88,0.952,0.947
+Dengeli test,Naive Bayes,135,134,110,24,7,128,0.885,0.94,0.821,0.876,0.966,0.968
+Gerçek dağılım testi,Random Forest,2969,134,126,8,277,2692,0.908,0.313,0.94,0.469,0.977,0.795
+Gerçek dağılım testi,Lojistik Regresyon,2969,134,121,13,452,2517,0.85,0.211,0.903,0.342,0.95,0.602
+Gerçek dağılım testi,Naive Bayes,2969,134,110,24,194,2775,0.93,0.362,0.821,0.502,0.959,0.758
+Benzersiz ilan testi,Random Forest,2748,93,85,8,277,2471,0.9,0.235,0.914,0.374,0.965,0.646
+Benzersiz ilan testi,Lojistik Regresyon,2748,93,80,13,446,2302,0.838,0.152,0.86,0.258,0.938,0.487
+Benzersiz ilan testi,Naive Bayes,2748,93,74,19,189,2559,0.927,0.281,0.796,0.416,0.946,0.689

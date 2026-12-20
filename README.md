@@ -16,7 +16,8 @@ Modeller yoksa once `src/` altindaki adimlar sirayla calistirilir.
 - **Yeni Analiz**: ilan bilgilerini gir, sonucu gor
 - **Sorgu Gecmisi**: gecmis sorgular sohbet gorunumunde (SQLite, `data/history.db`)
 - **Veri Seti**: veri setini filtrele, incele ve grafiklerini gor
-- **Model Performansi**: dengeli ve gercek dagilimli test sonuclari (`src/_07_evaluation.py`)
+- **Model Performansi**: uc test senaryosu, esik analizi, hata ornekleri, sizinti kontrolleri (`python -m src._07_evaluation`)
+- **Sunum Rehberi**: olasi sorular ve kisa cevaplar
 
 ## Dosya yapisi
 

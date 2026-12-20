@@ -19,7 +19,9 @@ dataset_page = st.Page("views/dataset.py", title="Veri Seti", icon=":material/ta
 
 performance_page = st.Page("views/performance.py", title="Model Performansı", icon=":material/monitoring:")
 
-pages = [analysis_page, history_page, dataset_page, performance_page]
+guide_page = st.Page("views/guide.py", title="Sunum Rehberi", icon=":material/school:")
+
+pages = [analysis_page, history_page, dataset_page, performance_page, guide_page]
 # Hazir menu gizlenir, baglantilar uygulama adinin altina elle eklenir
 page = st.navigation(pages, position="hidden")
 
@@ -33,6 +35,7 @@ with st.sidebar:
     st.page_link(history_page)
     st.page_link(dataset_page)
     st.page_link(performance_page)
+    st.page_link(guide_page)
     st.divider()
 
     # Son 8 sorgu, en yenisi ustte

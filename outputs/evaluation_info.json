@@ -1,0 +1,276 @@
+{
+ "checks": {
+  "sizes": {
+   "raw": 17880,
+   "cleaned": 15562,
+   "balanced": 1344
+  },
+  "train_size": 1075,
+  "id_overlap": 0,
+  "text_overlap": 0,
+  "tfidf_fit_on_train_only": true,
+  "similarity_limit": 0.9,
+  "near_duplicate_fake_pct": 30.6,
+  "near_duplicate_real_pct": 7.4
+ },
+ "errors": {
+  "false_positives": [
+   {
+    "title": "DATA ENTRY CLERK SPECIALIST",
+    "prob": 0.82,
+    "snippet": "DATA ENTRY CLERK SPECIALIST  Data Entry Clerk Specialist serves to support the Director of Operatuions within the Administrative or other areas as assigned in a Deputy Registrar's office of the Department of Motor Vehicl"
+   },
+   {
+    "title": "Sr. Lawson System Administrator (Hospital near the Dallas Area)",
+    "prob": 0.82,
+    "snippet": "Sr. Lawson System Administrator (Hospital near the Dallas Area)  Salary ranges to approximately $110+Lawson System Administration includes system upgrades, apply cyclic and Regulatory updates with Lawson Security 9 admin"
+   },
+   {
+    "title": "CA Clarity Technical Consultant",
+    "prob": 0.81,
+    "snippet": "CA Clarity Technical Consultant  Job Title: CA Clarity Technical ConsultantJob Loc : Hyderabad,IndiaExp: 3-5 yearsSkill Set: Gel scripting & processesPortlet DevelopmentConfigurationSmall fixes on Crystal ReportsXOGs on "
+   }
+  ],
+  "false_negatives": [
+   {
+    "title": "Senior JavaScript Developer",
+    "prob": 0.35,
+    "snippet": "Senior JavaScript Developer  RideAmigos is hiring a senior level JavaScript developer to work with us on our \"cloud-based\" software as a service offering. We are a rapidly growing company working on innovation in the tra"
+   },
+   {
+    "title": "Sales Person Required",
+    "prob": 0.36,
+    "snippet": "Sales Person Required  Could this be the most rewarding opportunity available for high calibre sales people in Immingham and surrounding areas?Are you an experienced sales person with a strong track record of delivering "
+   },
+   {
+    "title": "Market Specialists",
+    "prob": 0.36,
+    "snippet": "Market Specialists Bradley Contracting Group Corporation offers a wide range of B2B services through a plethora of different small business entities. We have sectors in many different industries. Our main objective is to"
+   }
+  ]
+ },
+ "thresholds": {
+  "Random Forest": [
+   {
+    "threshold": 0.1,
+    "precision": 0.049,
+    "recall": 1.0,
+    "f1": 0.094,
+    "false_alarms": 2593,
+    "missed_fakes": 0
+   },
+   {
+    "threshold": 0.2,
+    "precision": 0.072,
+    "recall": 1.0,
+    "f1": 0.134,
+    "false_alarms": 1732,
+    "missed_fakes": 0
+   },
+   {
+    "threshold": 0.3,
+    "precision": 0.119,
+    "recall": 1.0,
+    "f1": 0.213,
+    "false_alarms": 992,
+    "missed_fakes": 0
+   },
+   {
+    "threshold": 0.4,
+    "precision": 0.195,
+    "recall": 0.955,
+    "f1": 0.323,
+    "false_alarms": 530,
+    "missed_fakes": 6
+   },
+   {
+    "threshold": 0.5,
+    "precision": 0.305,
+    "recall": 0.948,
+    "f1": 0.462,
+    "false_alarms": 289,
+    "missed_fakes": 7
+   },
+   {
+    "threshold": 0.6,
+    "precision": 0.481,
+    "recall": 0.836,
+    "f1": 0.61,
+    "false_alarms": 121,
+    "missed_fakes": 22
+   },
+   {
+    "threshold": 0.7,
+    "precision": 0.752,
+    "recall": 0.679,
+    "f1": 0.714,
+    "false_alarms": 30,
+    "missed_fakes": 43
+   },
+   {
+    "threshold": 0.8,
+    "precision": 0.929,
+    "recall": 0.485,
+    "f1": 0.637,
+    "false_alarms": 5,
+    "missed_fakes": 69
+   },
+   {
+    "threshold": 0.9,
+    "precision": 1.0,
+    "recall": 0.291,
+    "f1": 0.451,
+    "false_alarms": 0,
+    "missed_fakes": 95
+   }
+  ],
+  "Lojistik Regresyon": [
+   {
+    "threshold": 0.1,
+    "precision": 0.054,
+    "recall": 1.0,
+    "f1": 0.103,
+    "false_alarms": 2326,
+    "missed_fakes": 0
+   },
+   {
+    "threshold": 0.2,
+    "precision": 0.107,
+    "recall": 0.985,
+    "f1": 0.193,
+    "false_alarms": 1105,
+    "missed_fakes": 2
+   },
+   {
+    "threshold": 0.3,
+    "precision": 0.165,
+    "recall": 0.963,
+    "f1": 0.281,
+    "false_alarms": 654,
+    "missed_fakes": 5
+   },
+   {
+    "threshold": 0.4,
+    "precision": 0.194,
+    "recall": 0.955,
+    "f1": 0.323,
+    "false_alarms": 531,
+    "missed_fakes": 6
+   },
+   {
+    "threshold": 0.5,
+    "precision": 0.211,
+    "recall": 0.903,
+    "f1": 0.342,
+    "false_alarms": 452,
+    "missed_fakes": 13
+   },
+   {
+    "threshold": 0.6,
+    "precision": 0.246,
+    "recall": 0.843,
+    "f1": 0.38,
+    "false_alarms": 347,
+    "missed_fakes": 21
+   },
+   {
+    "threshold": 0.7,
+    "precision": 0.314,
+    "recall": 0.784,
+    "f1": 0.449,
+    "false_alarms": 229,
+    "missed_fakes": 29
+   },
+   {
+    "threshold": 0.8,
+    "precision": 0.457,
+    "recall": 0.597,
+    "f1": 0.518,
+    "false_alarms": 95,
+    "missed_fakes": 54
+   },
+   {
+    "threshold": 0.9,
+    "precision": 0.865,
+    "recall": 0.239,
+    "f1": 0.374,
+    "false_alarms": 5,
+    "missed_fakes": 102
+   }
+  ],
+  "Naive Bayes": [
+   {
+    "threshold": 0.1,
+    "precision": 0.153,
+    "recall": 0.955,
+    "f1": 0.263,
+    "false_alarms": 711,
+    "missed_fakes": 6
+   },
+   {
+    "threshold": 0.2,
+    "precision": 0.205,
+    "recall": 0.91,
+    "f1": 0.334,
+    "false_alarms": 474,
+    "missed_fakes": 12
+   },
+   {
+    "threshold": 0.3,
+    "precision": 0.251,
+    "recall": 0.896,
+    "f1": 0.392,
+    "false_alarms": 358,
+    "missed_fakes": 14
+   },
+   {
+    "threshold": 0.4,
+    "precision": 0.296,
+    "recall": 0.843,
+    "f1": 0.438,
+    "false_alarms": 269,
+    "missed_fakes": 21
+   },
+   {
+    "threshold": 0.5,
+    "precision": 0.362,
+    "recall": 0.821,
+    "f1": 0.502,
+    "false_alarms": 194,
+    "missed_fakes": 24
+   },
+   {
+    "threshold": 0.6,
+    "precision": 0.437,
+    "recall": 0.806,
+    "f1": 0.567,
+    "false_alarms": 139,
+    "missed_fakes": 26
+   },
+   {
+    "threshold": 0.7,
+    "precision": 0.512,
+    "recall": 0.769,
+    "f1": 0.615,
+    "false_alarms": 98,
+    "missed_fakes": 31
+   },
+   {
+    "threshold": 0.8,
+    "precision": 0.594,
+    "recall": 0.709,
+    "f1": 0.646,
+    "false_alarms": 65,
+    "missed_fakes": 39
+   },
+   {
+    "threshold": 0.9,
+    "precision": 0.796,
+    "recall": 0.612,
+    "f1": 0.692,
+    "false_alarms": 21,
+    "missed_fakes": 52
+   }
+  ]
+ }
+}
