@@ -9,26 +9,53 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "fake_job_postings.csv"
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+# Verinin uc asamasi: (dosya adi, aciklama)
+STAGES = {
+    "Ham veri": (
+        "fake_job_postings.csv",
+        "Kaggle'dan indirildiği haliyle, hiçbir işlem yapılmamış veri.",
+    ),
+    "Temizlenmiş veri": (
+        "cleaned_full.csv",
+        "HTML kalıntıları temizlendi, tekrar eden ilanlar ve metin uzunluğu "
+        "aşırı kısa/uzun olanlar (%1 uçlar) çıkarıldı.",
+    ),
+    "Dengeli veri": (
+        "balanced.csv",
+        "Undersampling: temiz verideki sahte ilan sayısı kadar gerçek ilan rastgele seçildi. "
+        "Modeller bu veriyle eğitildi ve test edildi.",
+    ),
+}
 
 
-@st.cache_data  # CSV yaklasik 50 MB, bir kez okunup bellekte tutulur
-def load_dataset():
-    df = pd.read_csv(CSV_PATH)
+@st.cache_data  # Her dosya bir kez okunup bellekte tutulur
+def load_dataset(file_name):
+    # 'text' sutunu diger metinlerin birlesimidir, bellek icin okunmaz
+    df = pd.read_csv(DATA_DIR / file_name, usecols=lambda column: column != "text")
     # 0/1 etiketini okunabilir hale getir
     df["sinif"] = df["fraudulent"].map({0: "Gerçek", 1: "Sahte"})
     return df
 
 
 st.title("Veri Seti")
-st.caption("EMSCAD · Real / Fake Job Posting Prediction (Kaggle) · Ham veri")
+st.caption("EMSCAD · Real / Fake Job Posting Prediction (Kaggle)")
 
-# CSV git'e gonderilmedigi icin baska bilgisayarda olmayabilir
-if not CSV_PATH.exists():
-    st.warning("`data/fake_job_postings.csv` bulunamadı. Dosyayı Kaggle'dan indirip `data/` klasörüne koyun.")
+# CSV'ler git'e gonderilmedigi icin baska bilgisayarda olmayabilir
+missing_files = [file for file, _ in STAGES.values() if not (DATA_DIR / file).exists()]
+if missing_files:
+    st.warning(
+        f"`data/` klasöründe eksik dosya var: {', '.join(missing_files)}. "
+        "Ham veriyi Kaggle'dan indirin, diğerleri için `python src/_02_cleaning.py` çalıştırın."
+    )
     st.stop()
 
-df = load_dataset()
+# Incelenecek asama secimi: asagidaki her sey secilen veriye gore guncellenir
+stage = st.radio("Veri aşaması", list(STAGES), horizontal=True)
+file_name, explanation = STAGES[stage]
+st.info(explanation)
+df = load_dataset(file_name)
 
 # --- Ozet kutulari ---
 fake_count = int(df["fraudulent"].sum())
@@ -38,8 +65,34 @@ col2.metric("Gerçek", f"{len(df) - fake_count:,}", border=True)
 col3.metric("Sahte", f"{fake_count:,}", border=True)
 col4.metric("Sahte oranı", f"%{fake_count / len(df) * 100:.1f}", border=True)
 
-# Uc sekme: kayitlar, grafikler, sutun aciklamalari
-tab_records, tab_charts, tab_columns = st.tabs(["Kayıtlar", "Grafikler", "Sütunlar"])
+# Dort sekme: kayitlar, grafikler, asama karsilastirmasi, sutun aciklamalari
+tab_records, tab_charts, tab_compare, tab_columns = st.tabs(
+    ["Kayıtlar", "Grafikler", "Karşılaştırma", "Sütunlar"]
+)
+
+with tab_compare:
+    # Uc asamadaki ilan sayilari yan yana
+    rows = []
+    for name, (file, _) in STAGES.items():
+        data = load_dataset(file)
+        fake = int(data["fraudulent"].sum())
+        rows.append({
+            "Aşama": name,
+            "Toplam": len(data),
+            "Gerçek": len(data) - fake,
+            "Sahte": fake,
+            "Sahte oranı (%)": round(fake / len(data) * 100, 1),
+        })
+    summary = pd.DataFrame(rows)
+    st.dataframe(summary, hide_index=True, width="stretch")
+
+    st.markdown("**Aşamalara göre ilan sayısı**")
+    st.bar_chart(summary.set_index("Aşama")[["Gerçek", "Sahte"]], stack=False, sort=False)
+
+    st.caption(
+        "Sahte ilan sayısı temizlikte de azalır, çünkü sahte ilanların bir kısmı "
+        "birbirinin kopyasıdır."
+    )
 
 with tab_records:
     # --- Filtreler ---
@@ -64,6 +117,7 @@ with tab_records:
         height=380,
         on_select="rerun",
         selection_mode="single-row",
+        key=f"table_{file_name}",  # asama degisince satir secimi sifirlanir
         column_config={
             "sinif": "Sınıf",
             "title": "Başlık",
