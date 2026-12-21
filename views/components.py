@@ -39,6 +39,13 @@ def show_result(record):
     st.progress(fake_prob, text="Risk seviyesi")
     # Eski kayitlarda esik yok (bos); onlar 0.5 ile verilmisti
     threshold = record.get("threshold") or 0.5
+    # Kararin nedeni: olasilik esikten buyukse sahte, degilse gercek
+    relation = ">" if is_fake else "\u2264"
+    verdict = "SAHTE" if is_fake else "GER\u00c7EK"
+    st.caption(
+        f"Sahte olas\u0131l\u0131\u011f\u0131 %{fake_prob * 100:.0f} {relation} e\u015fik %{threshold * 100:.0f} "
+        f"oldu\u011fu i\u00e7in ilan {verdict} say\u0131ld\u0131."
+    )
     st.caption(f"Kullan\u0131lan model: {record['model_name']} \u00b7 Karar e\u015fi\u011fi: {threshold:.2f}".replace(".", ","))
 
 
