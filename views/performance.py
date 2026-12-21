@@ -49,19 +49,39 @@ st.dataframe(f1.reset_index().rename_axis(columns=None), hide_index=True, width=
 grouped_bar(f1.T)
 st.caption("F1 skoru. Testler sa\u011fa do\u011fru zorla\u015f\u0131r: dengeli \u2192 ger\u00e7ek da\u011f\u0131l\u0131m \u2192 benzersiz ilanlar.")
 
-# --- Egitim - test karsilastirmasi (asiri ogrenme kontrolu) ---
+# --- Egitim seti sonuclari ve test ile karsilastirma ---
 # Dosya src/_05_modeling.py tarafindan uretilir; yoksa bu bolum atlanir
 if (OUT_DIR / "train_test_results.csv").exists():
-    st.subheader("E\u011fitim ve test kar\u015f\u0131la\u015ft\u0131rmas\u0131")
-    st.caption(
-        "Ayn\u0131 model \u00f6\u011frendi\u011fi e\u011fitim setinde ve hi\u00e7 g\u00f6rmedi\u011fi dengeli test setinde \u00f6l\u00e7\u00fcld\u00fc. "
-        "E\u011fitim skoru testten \u00e7ok y\u00fcksekse model ezberlemi\u015ftir (a\u015f\u0131r\u0131 \u00f6\u011frenme)."
-    )
-    # Kaydedilmis tablo okunur; Set sutunundaki 'Egitim' ekranda Turkce harflerle gosterilir
+    # Kaydedilmis tablo okunur; her satir bir modelin egitim ya da test sonucudur
     train_test = pd.read_csv(OUT_DIR / "train_test_results.csv")
+    train_rows = train_test[train_test["Set"] == "Egitim"]
+    metric_columns = ["Accuracy", "Precision", "Recall", "F1", "ROC-AUC"]
+
+    # Modellerin ogrendigi 1075 ilan uzerindeki metrikler
+    st.subheader("E\u011fitim seti sonu\u00e7lar\u0131")
+    st.caption(
+        "Modellerin \u00f6\u011frendi\u011fi e\u011fitim setinde hesaplanan metrikler. Model bu ilanlar\u0131 daha \u00f6nce g\u00f6rd\u00fc\u011f\u00fc i\u00e7in "
+        "ger\u00e7ek ba\u015far\u0131 test sonu\u00e7lar\u0131ndan okunur."
+    )
+    st.dataframe(train_rows[["Model"] + metric_columns], hide_index=True, width="stretch")
+
+    # Egitim setinin karisiklik matrisleri: satir = gercek durum, sutun = modelin dedigi
+    st.markdown("**Kar\u0131\u015f\u0131kl\u0131k matrisleri (e\u011fitim seti)**")
+    for column, (_, row) in zip(st.columns(3), train_rows.iterrows()):
+        matrix = pd.DataFrame(
+            [[row["TN"], row["FP"]], [row["FN"], row["TP"]]],
+            index=["Ger\u00e7ek ilan", "Sahte ilan"],
+            columns=["Ger\u00e7ek dendi", "Sahte dendi"],
+        )
+        column.caption(row["Model"])
+        column.dataframe(matrix, width="stretch")
+
+    # Ayni modelin egitim ve dengeli test sonuclari alt alta
+    st.subheader("E\u011fitim ve test kar\u015f\u0131la\u015ft\u0131rmas\u0131")
+    st.caption("E\u011fitim skoru testten \u00e7ok y\u00fcksekse model ezberlemi\u015ftir (a\u015f\u0131r\u0131 \u00f6\u011frenme).")
+    # 'Egitim' ekranda Turkce harflerle gosterilir
     train_test["Set"] = train_test["Set"].replace({"Egitim": "E\u011fitim"})
-    st.dataframe(train_test[["Model", "Set", "Accuracy", "Precision", "Recall", "F1", "ROC-AUC"]],
-                 hide_index=True, width="stretch")
+    st.dataframe(train_test[["Model", "Set"] + metric_columns], hide_index=True, width="stretch")
     # Her model icin egitim F1 - test F1 farki
     f1_by_set = train_test.pivot(index="Model", columns="Set", values="F1")
     gaps = f1_by_set["E\u011fitim"] - f1_by_set["Test"]

@@ -223,8 +223,11 @@ def run_modeling():
         results.append(metrics)
         # Ayni metrikler modelin ogrendigi egitim setinde de olculur; testten cok yuksekse asiri ogrenme var demektir
         train_metrics = evaluate(name, model, X_train, y_train)
-        train_test.append({'Set': 'Egitim', **train_metrics})
-        train_test.append({'Set': 'Test', **metrics})
+        # Egitim setinin karisiklik matrisi sayilari (TN: dogru gercek, FP: yanlis alarm, FN: kacan sahte, TP: yakalanan sahte)
+        tn, fp, fn, tp = confusion_matrix(y_train, model.predict(X_train)).ravel()
+        train_test.append({'Set': 'Egitim', **train_metrics, 'TN': tn, 'FP': fp, 'FN': fn, 'TP': tp})
+        tn, fp, fn, tp = confusion_matrix(y_test, model.predict(X_test)).ravel()
+        train_test.append({'Set': 'Test', **metrics, 'TN': tn, 'FP': fp, 'FN': fn, 'TP': tp})
         plot_confusion(model, name, X_test, y_test)
         # Egitilmis modeli kaydet
         joblib.dump(model, f"{MODELS}/{name.lower().replace(' ', '_')}.pkl")
