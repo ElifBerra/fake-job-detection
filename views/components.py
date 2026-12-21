@@ -37,7 +37,9 @@ def show_result(record):
 
     # Sahte olma ihtimali cubugu
     st.progress(fake_prob, text="Risk seviyesi")
-    st.caption(f"Kullan\u0131lan model: {record['model_name']}")
+    # Eski kayitlarda esik yok (bos); onlar 0.5 ile verilmisti
+    threshold = record.get("threshold") or 0.5
+    st.caption(f"Kullan\u0131lan model: {record['model_name']} \u00b7 Karar e\u015fi\u011fi: {threshold:.2f}".replace(".", ","))
 
 
 def show_explanation(record):

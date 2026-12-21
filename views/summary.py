@@ -118,6 +118,7 @@ with st.container(border=True):
         f"{default_false_alarms} \u2192 {best_threshold['false_alarms']}, ka\u00e7an sahte "
         f"{default_missed} \u2192 {best_threshold['missed_fakes']}."
     )
+    st.markdown("Yeni Analiz sayfas\u0131nda e\u015fik ayarlanabilir (varsay\u0131lan 0,5); uygulama amac\u0131na g\u00f6re se\u00e7ilir.")
     st.page_link("views/performance.py", label="Kan\u0131t: Model Performans\u0131 \u2192 Karar e\u015fi\u011fi analizi", icon=":material/arrow_forward:")
 
 # Karar 5: aciklanabilirlik

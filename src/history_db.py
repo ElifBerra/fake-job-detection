@@ -38,9 +38,14 @@ def _connect():
             telecommuting   INTEGER,
             model_name      TEXT,
             prediction      INTEGER,
-            fake_prob       REAL
+            fake_prob       REAL,
+            threshold       REAL
         )
     """)
+    # Eski veritabaninda threshold sutunu yoksa eklenir (eski kayitlarda bos kalir, 0.5 sayilir)
+    columns = [row["name"] for row in conn.execute("PRAGMA table_info(queries)")]
+    if "threshold" not in columns:
+        conn.execute("ALTER TABLE queries ADD COLUMN threshold REAL")
     return conn
 
 

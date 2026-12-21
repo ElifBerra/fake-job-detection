@@ -5,11 +5,13 @@ Arayuz kodu ile makine ogrenmesi kodu birbirinden ayri tutulur.
 BU DOSYADA NE VAR:
 - load_models : egitilmis TF-IDF ve 3 modeli diskten bir kez yukler
 - _features   : kullanicinin girdigi ilani modelin bekledigi sayisal satira cevirir (egitimdeki ayni islemler)
-- predict     : (tahmin, sahte olasiligi) dondurur
+- best_thresholds : her model icin F1'i en yuksek karar esigini okur
+- predict     : (tahmin, sahte olasiligi) dondurur; karar esigi ayarlanabilir (varsayilan 0.5)
 - explain     : her kelimeyi tek tek kapatip karara etkisini olcer (occlusion)
 Internet gerekmez: modeller outputs/models/ icindeki dosyalardan yuklenir.
 """
 
+import json
 from pathlib import Path
 
 import joblib
@@ -59,17 +61,32 @@ def _features(record, tfidf):
     return hstack([x_text, x_struct]).tocsr()
 
 
+def best_thresholds():
+    """
+    Her model icin F1'i en yuksek karar esigini dondurur: {model adi: esik}.
+    Degerler 07. adimin esik analizinden (gercek dagilim testi) okunur; dosya yoksa bos sozluk doner.
+    NOT: bu esikler test seti uzerinde secildi, bu yuzden getirisi biraz iyimser olabilir.
+    """
+    path = MODEL_DIR.parent / "evaluation_info.json"
+    if not path.exists():
+        return {}
+    tables = json.loads(path.read_text(encoding="utf-8"))["thresholds"]
+    return {name: max(rows, key=lambda row: row["f1"])["threshold"] for name, rows in tables.items()}
+
+
 def predict(record):
     """
     Bir ilanin sahte olup olmadigini tahmin eder.
     Donus: (tahmin, sahte_olasiligi)  tahmin: 0 = gercek, 1 = sahte
+    Karar esigi record["threshold"] alanindadir (yoksa 0.5).
     """
     tfidf, models = load_models()
     x = _features(record, tfidf)
     model = models[record["model_name"]]
-    # model.predict varsayilan esik 0.5'i kullanir (sahte olasiligi 0.5'ten buyukse 1).
-    prediction = int(model.predict(x)[0])
     fake_prob = float(model.predict_proba(x)[0][1])
+    # Sahte demek icin olasilik esikten BUYUK olmali. 0.5 esiginde sonuc model.predict ile aynidir.
+    threshold = record.get("threshold", 0.5)
+    prediction = int(fake_prob > threshold)
     return prediction, fake_prob
 
 

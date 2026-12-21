@@ -31,8 +31,9 @@ HANGI TEST NEYE GORE?
 - HAM veriyle test yapilmadi: ham veride birebir ayni tekrar ilanlar var (2001); bunlar egitim ve teste dagilip sonucu sisirirdi.
   Tum testler TEMIZLENMIS veri uzerindedir.
 
-KARAR ESIGI: uygulamada esik DEGISTIRILMEDI, model varsayilan 0.5 ile karar verir (model.predict).
-Esik analizi sadece Model Performansi sayfasinda "esigi degistirsek ne olurdu" gostergesidir.
+KARAR ESIGI: uygulamada esik Yeni Analiz sayfasindan ayarlanir (varsayilan 0.5, bkz. model_service.predict).
+Buradaki esik analizi "esigi degistirsek ne olur" tablosunu uretir; F1'e gore en iyi esikler bu tablodan okunur.
+Bu esikler test seti uzerinde secildigi icin biraz iyimserdir (ayri bir dogrulama seti kullanilmadi).
 
 HATA ORNEKLERI NEDEN SADECE RANDOM FOREST? Uygulamanin varsayilan modeli o; sayfa kisa kalsin diye tek model secildi.
 Diger modellerin hatalari farkli olabilir.

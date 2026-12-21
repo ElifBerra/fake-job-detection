@@ -12,7 +12,7 @@ from pathlib import Path
 import streamlit as st
 
 from src.history_db import add_query, list_queries
-from src.model_service import MODEL_FILES, predict
+from src.model_service import MODEL_FILES, best_thresholds, predict
 from views.components import reset_analysis, show_explanation, show_result, show_signals
 
 # Hazir ornek ilanlarin kayitli oldugu dosya
@@ -81,7 +81,15 @@ with st.form(f"analysis_form_{fid}"):
 
     # Kullanilacak model ve gonder dugmesi
     model_name = st.selectbox("S\u0131n\u0131fland\u0131rma modeli", list(MODEL_FILES))
-    submitted =st.form_submit_button("Analiz et", type="primary", width="stretch")
+    # Karar esigi: sahte olasiligi bu degerden buyukse ilan "sahte" sayilir. Varsayilan 0.5.
+    # Esik yukselince yanlis alarm azalir, kacan sahte artar (ayrinti: Model Performansi sayfasi).
+    threshold = st.slider("Karar e\u015fi\u011fi", min_value=0.1, max_value=0.9, value=0.5, step=0.05, key=f"threshold_{fid}")
+    # Her model icin F1'e gore en iyi esik (07. adimin sonuclarindan, gercek dagilim testi)
+    best = best_thresholds()
+    if best:
+        hint = " \u00b7 ".join(f"{name} {value:.1f}".replace(".", ",") for name, value in best.items())
+        st.caption(f"Varsay\u0131lan 0,5. F1'e g\u00f6re en iyi e\u015fikler (test setinde bulundu, biraz iyimser olabilir): {hint}")
+    submitted = st.form_submit_button("Analiz et", type="primary", width="stretch")
 
 # Gonder dugmesine basildiysa: kontrol et, tahmin yap, kaydet
 if submitted:
@@ -100,6 +108,7 @@ if submitted:
             "has_questions": int(has_questions),
             "telecommuting": int(telecommuting),
             "model_name": model_name,
+            "threshold": threshold,
         }
         # Model tahmini: 0 = gercek, 1 = sahte ve sahte olasiligi
         with st.spinner("\u0130lan analiz ediliyor..."):
