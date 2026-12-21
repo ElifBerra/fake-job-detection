@@ -34,11 +34,12 @@ HANGISINI KULLANDIK, NEDEN?
 
 BU DOSYADA NE VAR:
 - load_data          : 04. adimda kaydedilen egitim/test matrislerini yukler
-- evaluate           : testte accuracy, precision, recall, F1, ROC-AUC hesaplar
+- evaluate           : verilen sette (egitim veya test) accuracy, precision, recall, F1, ROC-AUC hesaplar
 - plot_confusion     : karisiklik matrisi resmi
 - plot_comparison    : modelleri yan yana karsilastiran grafik
 - plot_top_features  : Lojistik Regresyon'un en ayirt edici kelimeleri
 - run_modeling       : uc modeli EGITIM setiyle egitir, TEST setinde olcer, modelleri kaydeder
+                       (egitim setinde de olcup train_test_results.csv'ye yazar: asiri ogrenme kontrolu)
 Bu dosyadaki metrikler DENGELI test setindedir (269 ilan). Gercek dagilim testi 07. adimdadir.
 """
 
@@ -76,20 +77,20 @@ def load_data():
     return X_train, X_test, y_train, y_test
 
 
-def evaluate(name, model, X_test, y_test):
+def evaluate(name, model, X, y):
     """
-    Test seti uzerinde tahmin yapar ve temel metrikleri hesaplar.
+    Verilen set (egitim veya test) uzerinde tahmin yapar ve temel metrikleri hesaplar.
     predict_proba: her sinif icin olasilik dondurur - ROC-AUC icin gerekli.
     """
-    y_pred = model.predict(X_test)
-    y_prob = model.predict_proba(X_test)[:, 1]  # Sahte (1) olasiliklari
+    y_pred = model.predict(X)
+    y_prob = model.predict_proba(X)[:, 1]  # Sahte (1) olasiliklari
     return {
         'Model'    : name,
-        'Accuracy' : round(accuracy_score(y_test, y_pred), 4),
-        'Precision': round(precision_score(y_test, y_pred), 4),
-        'Recall'   : round(recall_score(y_test, y_pred), 4),
-        'F1'       : round(f1_score(y_test, y_pred), 4),
-        'ROC-AUC'  : round(roc_auc_score(y_test, y_prob), 4),
+        'Accuracy' : round(accuracy_score(y, y_pred), 4),
+        'Precision': round(precision_score(y, y_pred), 4),
+        'Recall'   : round(recall_score(y, y_pred), 4),
+        'F1'       : round(f1_score(y, y_pred), 4),
+        'ROC-AUC'  : round(roc_auc_score(y, y_prob), 4),
     }
 
 
@@ -214,11 +215,16 @@ def run_modeling():
     }
 
     results = []
+    train_test = []  # her model icin egitim ve test skoru yan yana
     for name, model in models.items():
         print(f"\n--- {name} egitiliyor... ---")
         model.fit(X_train, y_train)  # Model egitimi
         metrics = evaluate(name, model, X_test, y_test)
         results.append(metrics)
+        # Ayni metrikler modelin ogrendigi egitim setinde de olculur; testten cok yuksekse asiri ogrenme var demektir
+        train_metrics = evaluate(name, model, X_train, y_train)
+        train_test.append({'Set': 'Egitim', **train_metrics})
+        train_test.append({'Set': 'Test', **metrics})
         plot_confusion(model, name, X_test, y_test)
         # Egitilmis modeli kaydet
         joblib.dump(model, f"{MODELS}/{name.lower().replace(' ', '_')}.pkl")
@@ -232,6 +238,12 @@ def run_modeling():
     print("=" * 60)
     print(results_df.to_string(index=False))
     results_df.to_csv("outputs/model_results.csv", index=False)
+
+    # Egitim ve test skorlarini tablo yapar, ekrana yazar ve arayuzun okuyacagi dosyaya kaydeder
+    train_test_df = pd.DataFrame(train_test)
+    print("\nEGITIM - TEST KARSILASTIRMASI")
+    print(train_test_df.to_string(index=False))
+    train_test_df.to_csv("outputs/train_test_results.csv", index=False)
 
     plot_comparison(results_df)
 

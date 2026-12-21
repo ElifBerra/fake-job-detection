@@ -1,0 +1,7 @@
+Set,Model,Accuracy,Precision,Recall,F1,ROC-AUC
+Egitim,Lojistik Regresyon,0.9377,0.9139,0.9665,0.9395,0.9864
+Test,Lojistik Regresyon,0.8773,0.8582,0.903,0.88,0.9522
+Egitim,Random Forest,1.0,1.0,1.0,1.0,1.0
+Test,Random Forest,0.9257,0.913,0.9403,0.9265,0.9805
+Egitim,Naive Bayes,0.933,0.9717,0.8922,0.9302,0.9869
+Test,Naive Bayes,0.8848,0.9402,0.8209,0.8765,0.966

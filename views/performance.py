@@ -3,7 +3,7 @@ Sayfa 4: Model Performansi
 Modellerin test sonuclarini, veri sizintisi kontrollerini, esik analizini
 ve hata orneklerini gosterir. Sayilar src/_07_evaluation.py tarafindan uretilir.
 
-BU DOSYADA NE VAR: F1 ozeti, uc test sekmesi (tablo + karisiklik matrisi), karar esigi analizi,
+BU DOSYADA NE VAR: F1 ozeti, egitim-test karsilastirmasi (src/_05_modeling.py sonucu), uc test sekmesi (tablo + karisiklik matrisi), karar esigi analizi,
 hata ornekleri, veri sizintisi kontrolleri ve yorum metni. Tum sayilar src/_07_evaluation.py sonuc dosyalarindan okunur.
 """
 
@@ -48,6 +48,24 @@ st.dataframe(f1.reset_index().rename_axis(columns=None), hide_index=True, width=
 # Yatay eksen test senaryolari (mantikli sirayla), renkler modeller
 grouped_bar(f1.T)
 st.caption("F1 skoru. Testler sa\u011fa do\u011fru zorla\u015f\u0131r: dengeli \u2192 ger\u00e7ek da\u011f\u0131l\u0131m \u2192 benzersiz ilanlar.")
+
+# --- Egitim - test karsilastirmasi (asiri ogrenme kontrolu) ---
+# Dosya src/_05_modeling.py tarafindan uretilir; yoksa bu bolum atlanir
+if (OUT_DIR / "train_test_results.csv").exists():
+    st.subheader("E\u011fitim ve test kar\u015f\u0131la\u015ft\u0131rmas\u0131")
+    st.caption(
+        "Ayn\u0131 model \u00f6\u011frendi\u011fi e\u011fitim setinde ve hi\u00e7 g\u00f6rmedi\u011fi dengeli test setinde \u00f6l\u00e7\u00fcld\u00fc. "
+        "E\u011fitim skoru testten \u00e7ok y\u00fcksekse model ezberlemi\u015ftir (a\u015f\u0131r\u0131 \u00f6\u011frenme)."
+    )
+    # Kaydedilmis tablo okunur; Set sutunundaki 'Egitim' ekranda Turkce harflerle gosterilir
+    train_test = pd.read_csv(OUT_DIR / "train_test_results.csv")
+    train_test["Set"] = train_test["Set"].replace({"Egitim": "E\u011fitim"})
+    st.dataframe(train_test[["Model", "Set", "Accuracy", "Precision", "Recall", "F1", "ROC-AUC"]],
+                 hide_index=True, width="stretch")
+    # Her model icin egitim F1 - test F1 farki
+    f1_by_set = train_test.pivot(index="Model", columns="Set", values="F1")
+    gaps = f1_by_set["E\u011fitim"] - f1_by_set["Test"]
+    st.caption("F1 fark\u0131 (e\u011fitim - test): " + " \u00b7 ".join(f"{name}: {gap:.3f}" for name, gap in gaps.items()))
 
 # --- 2) Her senaryo: tablo + karisiklik matrisleri ---
 st.subheader("Ayr\u0131nt\u0131l\u0131 sonu\u00e7lar")
